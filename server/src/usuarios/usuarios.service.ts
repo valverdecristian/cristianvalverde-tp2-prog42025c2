@@ -10,8 +10,8 @@ export class UsuariosService {
 
   constructor(@InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>,) {}
 
-  async create(createUsuarioDto: CreateUsuarioDto): Promise<Usuario> {
-    const nuevoUsuario = new this.usuarioModel(createUsuarioDto);
+  async create(usuario: Partial<Usuario>): Promise<Usuario> {
+    const nuevoUsuario = new this.usuarioModel(usuario);
     return await nuevoUsuario.save();
   }
   

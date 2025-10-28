@@ -1,38 +1,31 @@
-import { IsDateString, IsEmail, IsString, MinLength, Matches, IsDefined, IsOptional } from 'class-validator';
+import { IsDateString, IsString, MinLength, Matches, IsDefined, IsEmail, IsOptional } from 'class-validator';
 
 const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[0-9]).{8,}$/;
+const MSJ_MIN = 'La contraseña debe tener al menos 8 caracteres.';
+const MSJ_MATCHES = 'La contraseña debe contener al menos una mayúscula y un número.';
 
 export class CreateUsuarioDto {
   @IsString()
-  @IsDefined()
   nombre: string;
 
-  @IsDefined()
   @IsString()
   apellido: string;
 
   @IsString()
-  @IsDefined()
+  @IsEmail()
   email: string;
   
   @IsString()
-  @IsDefined()
   username: string;
   
   @IsString()
-  @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres.'})
-  @Matches(PASSWORD_REGEX, { message: 'La contraseña debe contener al menos una mayúscula y un número.'})
+  @MinLength(8, { message: MSJ_MIN })
+  @Matches(PASSWORD_REGEX, { message: MSJ_MATCHES })
   password: string;
   
   @IsDateString()
   fechaNacimiento: string;
   
   @IsString()
-  descripcion?: string;
-  
-  @IsString()
-  imagen?: string;
-  
-  @IsString()
-  perfil?: string;
+  descripcion: string;
 }

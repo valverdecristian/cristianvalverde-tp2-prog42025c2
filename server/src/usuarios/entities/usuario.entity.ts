@@ -3,7 +3,7 @@ import { HydratedDocument } from 'mongoose';
 
 export type UsuarioDocument = HydratedDocument<Usuario>;
 
-@Schema()
+@Schema({ timestamps: true })
 export class Usuario {
   @Prop({ required: true })
   nombre: string;
@@ -29,7 +29,7 @@ export class Usuario {
   @Prop()
   imagen: string;
 
-  @Prop({ default: 'usuario', enum: ['usuario', 'administrador'] })
+  @Prop({ default: 'usuario' })
   perfil: string;
 }
 export const UsuarioSchema = SchemaFactory.createForClass(Usuario);
