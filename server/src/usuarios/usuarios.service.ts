@@ -18,7 +18,7 @@ export class UsuariosService {
   async findByEmailOrUsername(identifier: string): Promise<Usuario | null> {
     return this.usuarioModel.findOne({
       $or: [{ email: identifier }, { username: identifier }],
-    }).exec();
+    }).select('+password').exec();
   }
 
   async findAll() {
