@@ -12,6 +12,7 @@ export class AutenticacionController {
   constructor(private readonly autenticacionService: AutenticacionService) {}
 
   @Post('registro')
+  @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FileInterceptor('imagen', {
       storage: diskStorage({
@@ -31,17 +32,9 @@ export class AutenticacionController {
       },
     }),
   )
-  @HttpCode(HttpStatus.CREATED)
-  async registro(
-    @Body() registroDto: CreateUsuarioDto,
-    @UploadedFile() file?: Express.Multer.File,
-  ) {
+  async registro( @Body() registroDto: CreateUsuarioDto, @UploadedFile() file?: Express.Multer.File, ) {
     const imagenUrl = file ? `/uploads/avatars/${file.filename}` : undefined;
-
-    const nuevoUsuario = await this.autenticacionService.registro(
-      registroDto,
-      imagenUrl,
-    );
+    const nuevoUsuario = await this.autenticacionService.registro( registroDto, imagenUrl, );
 
     return {
       statusCode: HttpStatus.CREATED,

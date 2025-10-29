@@ -16,5 +16,19 @@ export const routes: Routes = [
   {
     path: 'mi-perfil',
     loadComponent: () => import('./pages/mi-perfil/mi-perfil').then((m) => m.MiPerfil),
+  },
+  {
+    path: 'error',
+    loadComponent: () => import('./pages/error/error').then((m) => m.Error),
+  },
+  {
+    path: '',
+    redirectTo: 'publicaciones',
+    pathMatch: 'full',
+  },
+  {
+    path: '**',
+    redirectTo: 'error',
+    pathMatch: 'full',
   }
 ];
