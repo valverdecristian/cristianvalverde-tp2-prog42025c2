@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
+import { AuthResponse } from '../interfaces/auth-response';
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +14,6 @@ export class Auth {
   }
 
   registro(formData: FormData) {
-    return this.http.post(`${environment.apiUrl}/autenticacion/registro`, formData);
+    return this.http.post<AuthResponse>(`${environment.apiUrl}/autenticacion/registro`, formData);
   }
 }

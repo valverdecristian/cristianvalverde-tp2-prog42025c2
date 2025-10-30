@@ -1,11 +1,72 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Auth } from '../../services/auth';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-registro',
-  imports: [],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './registro.html',
   styleUrl: './registro.css',
 })
-export class Registro {
+export class Registro implements OnInit {
 
+  registroForm!: FormGroup;
+  mensajeError: string = '';
+  mensajeExito: string = '';
+
+  constructor(private fb: FormBuilder, private authService: Auth, private router: Router) {}
+
+  ngOnInit(): void {
+    this.registroForm = this.fb.group({
+      nombre: ['', Validators.required],
+      apellido: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      username: ['', Validators.required],
+      password: ['', [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/),
+      ]],
+      repetirPassword: ['', Validators.required],
+      fechaNacimiento: ['', Validators.required],
+      descripcion: ['', Validators.required],
+      imagen: [null],
+    });
+  }
+
+  onFileChange(event: any) {
+    const file = event.target.files[0];
+    if (file) this.registroForm.patchValue({ imagen: file });
+  }
+
+  onSubmit() {
+    if (this.registroForm.invalid) {
+      this.mensajeError = 'Por favor completá todos los campos correctamente.';
+      return;
+    }
+
+    if (this.registroForm.value.password !== this.registroForm.value.repetirPassword) {
+      this.mensajeError = 'Las contraseñas no coinciden.';
+      return;
+    }
+
+    const formData = new FormData();
+    Object.entries(this.registroForm.value).forEach(([key, value]) => {
+      if (key !== 'repetirPassword') {
+        formData.append(key, value as string | Blob);
+      }
+    });
+
+    this.authService.registro(formData).subscribe({
+      next: (res) => {
+        this.mensajeExito = res.message || 'Registro exitoso';
+        setTimeout(() => this.router.navigate(['/login']), 1500);
+      },
+      error: (err) => {
+        this.mensajeError = err.error?.message || 'Error al registrar usuario';
+      },
+    });
+  }
 }

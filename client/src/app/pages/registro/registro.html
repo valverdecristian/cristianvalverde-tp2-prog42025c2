@@ -1,1 +1,98 @@
-<p>registro works!</p>
+<div class="d-flex justify-content-center align-items-center">
+  <div class="form py-5">
+    <h2 class="titulo">Registro</h2>
+
+    <form
+      [formGroup]="registroForm"
+      (ngSubmit)="onSubmit()"
+      class="form w-100"
+      style="max-width: 400px"
+      enctype="multipart/form-data"
+    >
+      <!-- Correo -->
+      <input
+        formControlName="email"
+        type="email"
+        placeholder="Correo electrónico"
+        class="form-control mb-3"
+      />
+      @if (registroForm.get('email')?.invalid && registroForm.get('email')?.touched) {
+      <p class="text-warning">Ingresá un correo válido</p>
+      }
+
+      <!-- Nombre -->
+      <input formControlName="nombre" type="text" placeholder="Nombre" class="form-control mb-3" />
+
+      <!-- Apellido -->
+      <input
+        formControlName="apellido"
+        type="text"
+        placeholder="Apellido"
+        class="form-control mb-3"
+      />
+
+      <!-- Nombre de usuario -->
+      <input
+        formControlName="username"
+        type="text"
+        placeholder="Nombre de usuario"
+        class="form-control mb-3"
+      />
+
+      <!-- Fecha de nacimiento -->
+      <input
+        formControlName="fechaNacimiento"
+        type="date"
+        placeholder="Fecha de nacimiento"
+        class="form-control mb-3"
+      />
+
+      <!-- Descripción -->
+      <textarea
+        formControlName="descripcion"
+        placeholder="Descripción breve"
+        class="form-control mb-3"
+      ></textarea>
+
+      <!-- Contraseña -->
+      <input
+        formControlName="password"
+        type="password"
+        placeholder="Contraseña"
+        class="form-control mb-3"
+      />
+      @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
+      <p class="text-warning">
+        La contraseña debe tener al menos 8 caracteres, una mayúscula y un número
+      </p>
+      }
+
+      <!-- Repetir contraseña -->
+      <input
+        formControlName="repetirPassword"
+        type="password"
+        placeholder="Repetir contraseña"
+        class="form-control mb-3"
+      />
+      @if (registroForm.hasError('passwordMismatch') && registroForm.get('repetirPassword')?.touched) {
+        <p class="text-warning">Las contraseñas no coinciden</p>
+      }
+
+      <!-- Imagen de perfil -->
+      <input type="file" (change)="onFileChange($event)" class="form-control mb-4" />
+
+      <!-- Botón de registro -->
+      <button type="submit" class="btn btn-primary w-100" [disabled]="registroForm.invalid">
+        Registrarse
+      </button>
+
+      <!-- Mensajes -->
+    @if (mensajeExito) {
+        <p class="text-success mt-3">{{ mensajeExito }}</p>
+    }
+    @if (mensajeError) {
+        <p class="text-danger mt-3">{{ mensajeError }}</p>
+    }
+    </form>
+  </div>
+</div>
