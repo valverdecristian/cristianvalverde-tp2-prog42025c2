@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Auth } from '../../services/auth';
 import { Router } from '@angular/router';
@@ -11,29 +11,36 @@ import { CommonModule } from '@angular/common';
   styleUrl: './registro.css',
 })
 export class Registro implements OnInit {
-
   registroForm!: FormGroup;
   mensajeError: string = '';
   mensajeExito: string = '';
+  mostrarPassword = signal(false);
+  cargando: boolean = false;
 
   constructor(private fb: FormBuilder, private authService: Auth, private router: Router) {}
 
   ngOnInit(): void {
-    this.registroForm = this.fb.group({
-      nombre: ['', Validators.required],
-      apellido: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      username: ['', Validators.required],
-      password: ['', [
-        Validators.required,
-        Validators.minLength(8),
-        Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/),
-      ]],
-      repetirPassword: ['', Validators.required],
-      fechaNacimiento: ['', Validators.required],
-      descripcion: ['', Validators.required],
-      imagen: [null],
-    });
+    this.registroForm = this.fb.group(
+      {
+        nombre: ['', Validators.required],
+        apellido: ['', Validators.required],
+        email: ['', [Validators.required, Validators.email]],
+        username: ['', Validators.required],
+        password: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/),
+          ],
+        ],
+        repetirPassword: ['', Validators.required],
+        fechaNacimiento: ['', Validators.required],
+        descripcion: ['', Validators.required],
+        imagen: [null],
+      },
+      { validators: this.passwordsCoinciden }
+    );
   }
 
   onFileChange(event: any) {
@@ -62,11 +69,17 @@ export class Registro implements OnInit {
     this.authService.registro(formData).subscribe({
       next: (res) => {
         this.mensajeExito = res.message || 'Registro exitoso';
-        setTimeout(() => this.router.navigate(['/login']), 1500);
+        setTimeout(() => this.router.navigate(['/login']), 1000);
       },
       error: (err) => {
         this.mensajeError = err.error?.message || 'Error al registrar usuario';
       },
     });
+  }
+
+  passwordsCoinciden(form: FormGroup) {
+    const pass = form.get('password')?.value;
+    const repetir = form.get('repetirPassword')?.value;
+    return pass === repetir ? null : { noCoinciden: true };
   }
 }

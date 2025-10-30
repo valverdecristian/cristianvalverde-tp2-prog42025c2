@@ -40,7 +40,7 @@ export class Login {
         this.mensajeExito = res.message || 'Inicio de sesión exitoso';
         setTimeout(() => {
           this.cargando = false;
-          this.router.navigate(['/publicaciones']);
+          this.router.navigate(['/mi-perfil']);
         }, 1000);
       },
       error: (err) => {

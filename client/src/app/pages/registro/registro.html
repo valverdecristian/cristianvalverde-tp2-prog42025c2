@@ -1,98 +1,90 @@
-<div class="d-flex justify-content-center align-items-center">
-  <div class="form py-5">
-    <h2 class="titulo">Registro</h2>
+<div class="d-flex justify-content-center align-items-start vh-100">
+  <div class="form-container">
+    <h2>Crear cuenta</h2>
 
-    <form
-      [formGroup]="registroForm"
-      (ngSubmit)="onSubmit()"
-      class="form w-100"
-      style="max-width: 400px"
-      enctype="multipart/form-data"
-    >
-      <!-- Correo -->
-      <input
-        formControlName="email"
-        type="email"
-        placeholder="Correo electrónico"
-        class="form-control mb-3"
-      />
-      @if (registroForm.get('email')?.invalid && registroForm.get('email')?.touched) {
-      <p class="text-warning">Ingresá un correo válido</p>
+    <form class="form" [formGroup]="registroForm" (ngSubmit)="onSubmit()">
+
+      <div class="d-flex gap-3">
+        <div class="form-group w-50">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" formControlName="nombre" type="text" placeholder="Nombre" />
+          @if (registroForm.get('nombre')?.invalid && registroForm.get('nombre')?.touched) {
+          <p class="text-warning">El nombre es obligatorio</p>
+          }
+        </div>
+        <div class="form-group w-50">
+          <label for="apellido">Apellido</label>
+          <input id="apellido" formControlName="apellido" type="text" placeholder="Apellido" />
+          @if (registroForm.get('apellido')?.invalid && registroForm.get('apellido')?.touched) {
+          <p class="text-warning">El apellido es obligatorio</p>
+          }
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <div class="form-group w-50">
+          <label for="email">Correo electrónico</label>
+          <input id="email" formControlName="email" type="email" placeholder="Correo electrónico" />
+          @if (registroForm.get('email')?.invalid && registroForm.get('email')?.touched) {
+          <p class="text-warning">Ingresá un correo válido</p>
+          }
+        </div>
+        <div class="form-group w-50">
+          <label for="username">Usuario</label>
+          <input id="username" formControlName="username" type="text" placeholder="Username" />
+          @if (registroForm.get('username')?.invalid && registroForm.get('username')?.touched) {
+          <p class="text-warning">El nombre de usuario es obligatorio</p>
+          }
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <div class="form-group w-50" style="position: relative">
+          <label for="password">Contraseña</label>
+          <input id="password" formControlName="password" [type]="mostrarPassword() ? 'text' : 'password'"
+            placeholder="Mínimo 8 caracteres, una mayúscula y un número"/>
+          @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
+          <p class="text-warning">La contraseña debe tener al menos 8 caracteres, una mayúscula y un número</p>
+          }
+        </div>
+        <div class="form-group w-50">
+          <label for="repetirPassword">Repetir contraseña</label>
+          <input id="repetirPassword" formControlName="repetirPassword" type="password" placeholder="Confirmá tu contraseña"/>
+          @if ( registroForm.hasError('noCoinciden') && registroForm.get('repetirPassword')?.touched
+          ) {
+          <p class="text-warning">Las contraseñas no coinciden</p>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="fechaNacimiento">Fecha de nacimiento</label>
+        <input id="fechaNacimiento" formControlName="fechaNacimiento" type="date" />
+        @if (registroForm.get('fechaNacimiento')?.invalid && registroForm.get('fechaNacimiento')?.touched) {
+        <p class="text-warning">La fecha de nacimiento es obligatoria</p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción breve</label>
+        <textarea id="descripcion" formControlName="descripcion" placeholder="Describirte"></textarea>
+        @if (registroForm.get('descripcion')?.invalid && registroForm.get('descripcion')?.touched) {
+        <p class="text-warning">La descripción es obligatoria</p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="imagen">Imagen de perfil</label>
+        <input id="imagen" type="file" (change)="onFileChange($event)" />
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="registroForm.invalid">Registrarse</button>
+
+      @if (mensajeExito) {
+      <p class="text-success mt-3">{{ mensajeExito }}</p>
+      } @if (mensajeError) {
+      <p class="text-danger mt-3">{{ mensajeError }}</p>
       }
-
-      <!-- Nombre -->
-      <input formControlName="nombre" type="text" placeholder="Nombre" class="form-control mb-3" />
-
-      <!-- Apellido -->
-      <input
-        formControlName="apellido"
-        type="text"
-        placeholder="Apellido"
-        class="form-control mb-3"
-      />
-
-      <!-- Nombre de usuario -->
-      <input
-        formControlName="username"
-        type="text"
-        placeholder="Nombre de usuario"
-        class="form-control mb-3"
-      />
-
-      <!-- Fecha de nacimiento -->
-      <input
-        formControlName="fechaNacimiento"
-        type="date"
-        placeholder="Fecha de nacimiento"
-        class="form-control mb-3"
-      />
-
-      <!-- Descripción -->
-      <textarea
-        formControlName="descripcion"
-        placeholder="Descripción breve"
-        class="form-control mb-3"
-      ></textarea>
-
-      <!-- Contraseña -->
-      <input
-        formControlName="password"
-        type="password"
-        placeholder="Contraseña"
-        class="form-control mb-3"
-      />
-      @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
-      <p class="text-warning">
-        La contraseña debe tener al menos 8 caracteres, una mayúscula y un número
-      </p>
-      }
-
-      <!-- Repetir contraseña -->
-      <input
-        formControlName="repetirPassword"
-        type="password"
-        placeholder="Repetir contraseña"
-        class="form-control mb-3"
-      />
-      @if (registroForm.hasError('passwordMismatch') && registroForm.get('repetirPassword')?.touched) {
-        <p class="text-warning">Las contraseñas no coinciden</p>
-      }
-
-      <!-- Imagen de perfil -->
-      <input type="file" (change)="onFileChange($event)" class="form-control mb-4" />
-
-      <!-- Botón de registro -->
-      <button type="submit" class="btn btn-primary w-100" [disabled]="registroForm.invalid">
-        Registrarse
-      </button>
-
-      <!-- Mensajes -->
-    @if (mensajeExito) {
-        <p class="text-success mt-3">{{ mensajeExito }}</p>
-    }
-    @if (mensajeError) {
-        <p class="text-danger mt-3">{{ mensajeError }}</p>
-    }
     </form>
   </div>
 </div>
