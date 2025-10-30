@@ -6,11 +6,12 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.useStaticAssets(join(__dirname, '..', 'public'), {
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
     prefix: '/uploads/',
   });
   app.enableCors({
-      origin: ['https://cristianvalverde-redsocial-front.onrender.com/'],
+      origin: ['https://cristianvalverde-redsocial-front.onrender.com'],
+      methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
       credentials: true,
     });
   app.useGlobalPipes(
