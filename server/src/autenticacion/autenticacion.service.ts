@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsuariosService } from 'src/usuarios/usuarios.service';
 import { UsuarioDocument } from 'src/usuarios/entities/usuario.entity';
@@ -22,11 +18,9 @@ export class AutenticacionService {
   }
 
   async registro(registroDto: CreateUsuarioDto, imagenUrl?: string) {
-    const existe = await this.usuariosService.findByEmailOrUsername(
-      registroDto.email,
-    );
+    const existe = await this.usuariosService.findByEmailOrUsername(registroDto.email);
     if (existe) {
-      throw new ConflictException('El email o nombre de usuario ya existe.');
+      throw new ConflictException('El email o nombre de usuario ya existe');
     }
 
     const hashedPassword = await this.hashPassword(registroDto.password);
@@ -36,37 +30,29 @@ export class AutenticacionService {
       password: hashedPassword,
       imagen: imagenUrl || '',
       perfil: 'usuario',
-      fechaNacimiento: new Date(registroDto.fechaNacimiento),
+      fechaNacimiento: new Date(registroDto.fechaNacimiento)
     };
 
     const usuarioCreado = await this.usuariosService.create(usuarioAInsertar);
 
-    const { password, ...usuarioSinPassword } = (
-      usuarioCreado as UsuarioDocument
-    ).toObject();
+    const { password, ...usuarioSinPassword } = (usuarioCreado as UsuarioDocument).toObject();
 
     return usuarioSinPassword;
   }
 
   async login(identifier: string, passwordIngresada: string) {
-    const usuario =
-      await this.usuariosService.findByEmailOrUsername(identifier);
+    const usuario = await this.usuariosService.findByEmailOrUsername(identifier);
 
     if (!usuario) {
-      throw new UnauthorizedException('Credenciales inválidas.');
+      throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const isMatch = await this.comparePasswords(
-      passwordIngresada,
-      usuario.password,
-    );
+    const isMatch = await this.comparePasswords(passwordIngresada, usuario.password);
     if (!isMatch) {
-      throw new UnauthorizedException('Credenciales inválidas.');
+      throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const { password, ...usuarioSinPassword } = (
-      usuario as UsuarioDocument
-    ).toObject();
+    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
 
     return usuarioSinPassword;
   }

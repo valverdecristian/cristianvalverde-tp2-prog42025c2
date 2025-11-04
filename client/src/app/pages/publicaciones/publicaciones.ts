@@ -107,11 +107,8 @@ export class Publicaciones implements OnInit {
     }
 
     this.publicacionesService.eliminar(id).subscribe({
-      next: () => {
-        this.publicaciones.set(this.publicaciones().filter((p) => p._id !== id));
-      },
-      error: (error) => {
-        console.error('Error al eliminar publicación:', error);
+      next: () => {this.publicaciones.set(this.publicaciones().filter((p) => p._id !== id))},
+      error: (error) => { console.error('Error al eliminar publicación:', error);
         alert('Error al eliminar la publicación');
       },
     });

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -12,14 +13,12 @@ export const routes: Routes = [
   {
     path: 'publicaciones',
     loadComponent: () => import('./pages/publicaciones/publicaciones').then((m) => m.Publicaciones),
+    canActivate: [authGuard],
   },
   {
     path: 'mi-perfil',
     loadComponent: () => import('./pages/mi-perfil/mi-perfil').then((m) => m.MiPerfil),
-  },
-  {
-    path: 'error',
-    loadComponent: () => import('./pages/error/error').then((m) => m.Error),
+    canActivate: [authGuard],
   },
   {
     path: '',
@@ -28,7 +27,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'error',
+    redirectTo: 'mi-perfil',
     pathMatch: 'full',
-  }
+  },
 ];

@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PublicacionesService } from '../../services/publicaciones';
+import { AuthService } from '../../services/auth.service';
 import { Usuario } from '../../interfaces/usuario';
 import { Publicacion } from '../../interfaces/publicacion';
 import { environment } from '../../../environments/environment';
@@ -18,38 +19,27 @@ export class MiPerfil implements OnInit {
   cargando = signal(true);
   mensajeError = signal('');
 
-  constructor(private publicacionesService: PublicacionesService, private router: Router) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private router: Router) {}
 
   ngOnInit(): void {
     this.cargarDatos();
   }
 
   cargarDatos(): void {
-    const usuarioStr = localStorage.getItem('usuario');
-    if (!usuarioStr) {
+    const usuario = this.authService.obtenerUsuario();
+    
+    if (!usuario) {
       this.router.navigate(['/login']);
       return;
     }
 
-    try {
-      const usuario = JSON.parse(usuarioStr);
-      this.usuario.set(usuario);
-      this.cargando.set(false);
+    this.usuario.set(usuario);
+    this.cargando.set(false);
 
-      this.publicacionesService.listar(3, 0, 'fecha', usuario._id).subscribe({
-        next: (publicaciones) => {
-          this.publicaciones.set(publicaciones);
-        },
-        error: (error) => {
-          console.error('Error al cargar publicaciones:', error);
-        },
-      });
-    } catch (error) {
-      console.error('Error al parsear usuario:', error);
-      this.mensajeError.set('Error al cargar los datos del perfil');
-      this.cargando.set(false);
-      this.router.navigate(['/login']);
-    }
+    this.publicacionesService.listar(3, 0, 'fecha', usuario._id).subscribe({
+      next: (publicaciones) => {this.publicaciones.set(publicaciones)},
+      error: (error) => { console.error('Error al cargar publicaciones:', error)}
+    });
   }
 
   calcularEdad(fechaNacimiento: string): number {

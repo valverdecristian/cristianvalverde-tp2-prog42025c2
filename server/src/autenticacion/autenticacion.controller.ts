@@ -1,13 +1,5 @@
-import {
-  Controller,
-  Post,
-  Body,
-  UseInterceptors,
-  UploadedFile,
-  HttpCode,
-  HttpStatus,
-  BadRequestException,
-} from '@nestjs/common';
+import { Controller, Post, Body, UseInterceptors, UploadedFile, HttpCode,
+  HttpStatus, BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
@@ -27,18 +19,14 @@ export class AutenticacionController {
       storage: diskStorage({
         destination: './uploads/avatars',
         filename: (req, file, cb) => {
-          const uniqueSuffix =
-            Date.now() + '-' + Math.round(Math.random() * 1e9);
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
         },
       }),
       limits: { fileSize: 5 * 1024 * 1024 }, // límite: 5 MB
       fileFilter: (req, file, cb) => {
         if (!file.mimetype.match(/\/(jpg|jpeg|png)$/)) {
-          cb(
-            new BadRequestException('Solo se permiten imágenes JPG o PNG'),
-            false,
-          );
+          cb(new BadRequestException('Solo se permiten imágenes JPG o PNG'), false);
         } else {
           cb(null, true);
         }
@@ -46,34 +34,26 @@ export class AutenticacionController {
     }),
   )
   async registro(
-    @Body() registroDto: CreateUsuarioDto,
-    @UploadedFile() file?: Express.Multer.File,
-  ) {
+    @Body() registroDto: CreateUsuarioDto, @UploadedFile() file?: Express.Multer.File) {
     const imagenUrl = file ? `/uploads/avatars/${file.filename}` : undefined;
-    const nuevoUsuario = await this.autenticacionService.registro(
-      registroDto,
-      imagenUrl,
-    );
+    const nuevoUsuario = await this.autenticacionService.registro(registroDto, imagenUrl);
 
     return {
       statusCode: HttpStatus.CREATED,
       message: 'Usuario registrado correctamente',
-      data: nuevoUsuario,
+      data: nuevoUsuario
     };
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() loginDto: LoginDto) {
-    const usuarioLogueado = await this.autenticacionService.login(
-      loginDto.identifier,
-      loginDto.password,
-    );
+    const usuarioLogueado = await this.autenticacionService.login(loginDto.identifier, loginDto.password);
 
     return {
       statusCode: HttpStatus.OK,
       message: 'Inicio de sesión exitoso',
-      data: usuarioLogueado,
+      data: usuarioLogueado
     };
   }
 }

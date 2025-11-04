@@ -1,8 +1,11 @@
 import { Controller, Get, Post, Body, Query, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile, Delete, Param,
-  UnauthorizedException } from '@nestjs/common';
+  UnauthorizedException, 
+  UseGuards,
+  Req} from '@nestjs/common';
 import { PublicacionesService } from './publicaciones.service';
 import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { JwtGuard } from 'src/guards/jwt/jwt.guard';
 
 @Controller('publicaciones')
 export class PublicacionesController {
@@ -27,9 +30,11 @@ export class PublicacionesController {
     return this.publicacionesService.findAll(limit, offset, sortBy, userId);
   }
 
+  @UseGuards(JwtGuard)
   @Delete(':id')
-  async eliminarPublicacion( @Param('id') id: string, @Query('userId') userId?: string ) {
+  async eliminarPublicacion( @Param('id') id: string, @Req() req: any ) {
     const publicacion = await this.publicacionesService.findOne(id);
+    const userId = req.user?.id;
 
     if (!userId) {
       throw new UnauthorizedException('Se requiere el ID del usuario');
@@ -42,16 +47,20 @@ export class PublicacionesController {
     return this.publicacionesService.bajaLogica(id);
   }
 
+  @UseGuards(JwtGuard)
   @Post(':id/like')
-  darMeGusta(@Param('id') idPublicacion: string, @Query('userId') userId: string) {
+  darMeGusta(@Param('id') idPublicacion: string, @Req() req: any) {
+    const userId = req.user?.id;
     if (!userId) {
       throw new UnauthorizedException('Se requiere el ID del usuario.');
     }
     return this.publicacionesService.darMeGusta(idPublicacion, userId);
   }
 
+  @UseGuards(JwtGuard)
   @Delete(':id/like')
-  quitarMeGusta(@Param('id') idPublicacion: string, @Query('userId') userId: string) {
+  quitarMeGusta(@Param('id') idPublicacion: string, @Req() req: any) {
+    const userId = req.user?.id;
     if (!userId) {
       throw new UnauthorizedException('Se requiere el ID del usuario.');
     }

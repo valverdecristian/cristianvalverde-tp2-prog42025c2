@@ -15,10 +15,10 @@ export class Publicacion {
   @Prop()
   imagenUrl?: string;
 
-  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: Usuario.name, required: true })
   autor: Usuario;
 
-  @Prop([{ type: mongoose.Schema.Types.ObjectId, ref: 'Usuario' }])
+  @Prop([{ type: mongoose.Schema.Types.ObjectId, ref: Usuario.name }])
   meGusta: Usuario[];
 
   @Prop({ default: 0 })

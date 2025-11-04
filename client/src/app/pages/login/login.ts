@@ -3,6 +3,7 @@ import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Auth } from '../../services/auth';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -17,7 +18,12 @@ export class Login {
   cargando: boolean = false;
   mostrarPassword = signal(false);
 
-  constructor(private fb: FormBuilder, private authService: Auth, private router: Router) {}
+  constructor(
+    private fb: FormBuilder,
+    private authService: Auth,
+    private authStateService: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
@@ -41,7 +47,7 @@ export class Login {
     this.authService.login(this.loginForm.value).subscribe({
       next: (res: any) => {
         if (res.data) {
-          localStorage.setItem('usuario', JSON.stringify(res.data));
+          this.authStateService.setUsuario(res.data);
         }
 
         this.mensajeExito = res.message || 'Inicio de sesión exitoso';

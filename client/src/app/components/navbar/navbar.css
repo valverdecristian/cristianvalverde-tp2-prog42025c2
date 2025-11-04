@@ -1,0 +1,17 @@
+.button-logout {
+  background: radial-gradient(
+      65.28% 65.28% at 50% 100%,
+      rgba(255, 68, 68, 0.8) 0%,
+      rgba(255, 68, 68, 0) 100%
+    ),
+    linear-gradient(0deg, #dc3545, #dc3545);
+}
+
+.button-logout:hover {
+  background: radial-gradient(
+      65.28% 65.28% at 50% 100%,
+      rgba(255, 68, 68, 1) 0%,
+      rgba(255, 68, 68, 0.3) 100%
+    ),
+    linear-gradient(0deg, #ff4444, #ff4444);
+}
