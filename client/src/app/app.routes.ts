@@ -22,12 +22,12 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'publicaciones',
+    redirectTo: 'login',
     pathMatch: 'full',
   },
   {
     path: '**',
-    redirectTo: 'mi-perfil',
+    redirectTo: 'login',
     pathMatch: 'full',
   },
 ];
