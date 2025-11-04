@@ -1,0 +1,243 @@
+.perfil-container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: white;
+}
+
+.cargando, .mensaje-error {
+  text-align: center;
+  padding: 2rem;
+  color: #717171;
+}
+
+.mensaje-error {
+  color: #ff4444;
+  background: rgba(255, 68, 68, 0.1);
+  border: 1px solid #ff4444;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.perfil-card {
+  background: linear-gradient(#212121, #212121) padding-box,
+              linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.perfil-header {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #414141;
+}
+
+.avatar-section {
+  flex-shrink: 0;
+}
+
+.avatar-grande {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e81cff;
+  box-shadow: 0 0 20px rgba(232, 28, 255, 0.5);
+}
+
+.avatar-placeholder-grande {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e81cff, #40c9ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 3rem;
+  color: white;
+  box-shadow: 0 0 20px rgba(232, 28, 255, 0.5);
+}
+
+.perfil-info {
+  flex: 1;
+}
+
+.perfil-info h2 {
+  color: #e81cff;
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+
+.username {
+  color: #40c9ff;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.email {
+  color: #717171;
+  font-size: 1rem;
+}
+
+.perfil-detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detalle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detalle-item strong {
+  color: #e81cff;
+  font-size: 1.1rem;
+}
+
+.detalle-item span:not(.edad) {
+  color: #d0d0d0;
+}
+
+.edad {
+  color: #717171 !important;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.descripcion p {
+  color: #d0d0d0;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  background: #313131;
+  color: #717171;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-admin {
+  background: linear-gradient(145deg, #e81cff, #40c9ff);
+  color: white;
+}
+
+.publicaciones-section {
+  margin-top: 2rem;
+}
+
+.publicaciones-section h3 {
+  color: #e81cff;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+}
+
+.sin-publicaciones {
+  text-align: center;
+  padding: 2rem;
+  color: #717171;
+  background: rgba(41, 41, 41, 0.5);
+  border-radius: 12px;
+}
+
+.publicaciones-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.publicacion-card-mini {
+  background: linear-gradient(#212121, #212121) padding-box,
+              linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 1rem;
+  transition: transform 0.3s ease;
+}
+
+.publicacion-card-mini:hover {
+  transform: translateY(-3px);
+}
+
+.publicacion-header-mini {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 0.75rem;
+}
+
+.publicacion-header-mini h4 {
+  color: #e81cff;
+  margin: 0;
+  font-size: 1.1rem;
+  flex: 1;
+}
+
+.fecha-mini {
+  color: #717171;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.descripcion-mini {
+  color: #d0d0d0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.imagen-mini {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.publicacion-footer-mini {
+  display: flex;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #414141;
+}
+
+.likes-count, .comentarios-count {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #717171;
+  font-size: 0.9rem;
+}
+
+.likes-count i, .comentarios-count i {
+  color: #e81cff;
+}
+
+@media (max-width: 768px) {
+  .perfil-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .publicaciones-list {
+    grid-template-columns: 1fr;
+  }
+}
+

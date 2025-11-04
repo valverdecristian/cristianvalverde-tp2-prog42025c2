@@ -1,0 +1,37 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { Usuario } from '../interfaces/usuario';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UsuariosService {
+  private apiUrl = `${environment.apiUrl}/usuarios`;
+
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Authorization': token ? `Bearer ${token}` : '',
+    });
+  }
+
+  obtenerPorId(id: string): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.apiUrl}/${id}`, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  obtenerActual(): Observable<Usuario> {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      throw new Error('No hay token disponible');
+    }
+    return this.http.get<Usuario>(`${this.apiUrl}/me`, {
+      headers: this.getHeaders(),
+    });
+  }
+}

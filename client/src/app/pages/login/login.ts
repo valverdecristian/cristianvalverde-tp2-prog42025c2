@@ -22,11 +22,14 @@ export class Login {
   ngOnInit(): void {
     this.loginForm = this.fb.group({
       identifier: ['', Validators.required], // puede ser email o username
-      password: ['', [
-        Validators.required,
-        Validators.minLength(8),
-        Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/),
-      ]],
+      password: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(8),
+          Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/),
+        ],
+      ],
     });
   }
 
@@ -36,12 +39,19 @@ export class Login {
     this.cargando = true;
     this.mensajeError = '';
     this.authService.login(this.loginForm.value).subscribe({
-      next: (res: { message: string }) => {
+      next: (res: any) => {
+        if (res.data) {
+          localStorage.setItem('usuario', JSON.stringify(res.data));
+        }
+
         this.mensajeExito = res.message || 'Inicio de sesión exitoso';
-        setTimeout(() => {
-          this.cargando = false;
+        this.cargando = false;
+
+        if (res.data) {
           this.router.navigate(['/mi-perfil']);
-        }, 1000);
+        } else {
+          this.mensajeError = 'No se recibieron los datos del usuario';
+        }
       },
       error: (err) => {
         this.cargando = false;

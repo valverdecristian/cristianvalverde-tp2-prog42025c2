@@ -67,7 +67,7 @@ export class Registro implements OnInit {
     });
 
     this.authService.registro(formData).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.mensajeExito = res.message || 'Registro exitoso';
         setTimeout(() => this.router.navigate(['/login']), 1000);
       },
