@@ -5,7 +5,8 @@
   color: white;
 }
 
-.cargando, .mensaje-error {
+.cargando,
+.mensaje-error {
   text-align: center;
   padding: 2rem;
   color: #717171;
@@ -21,7 +22,7 @@
 
 .perfil-card {
   background: linear-gradient(#212121, #212121) padding-box,
-              linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box;
+    linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box;
   border: 2px solid transparent;
   border-radius: 16px;
   padding: 2rem;
@@ -154,80 +155,9 @@
 }
 
 .publicaciones-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
-}
-
-.publicacion-card-mini {
-  background: linear-gradient(#212121, #212121) padding-box,
-              linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 1rem;
-  transition: transform 0.3s ease;
-}
-
-.publicacion-card-mini:hover {
-  transform: translateY(-3px);
-}
-
-.publicacion-header-mini {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  margin-bottom: 0.75rem;
-}
-
-.publicacion-header-mini h4 {
-  color: #e81cff;
-  margin: 0;
-  font-size: 1.1rem;
-  flex: 1;
-}
-
-.fecha-mini {
-  color: #717171;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-.descripcion-mini {
-  color: #d0d0d0;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  margin-bottom: 0.75rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.imagen-mini {
-  width: 100%;
-  max-height: 150px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 0.75rem;
-}
-
-.publicacion-footer-mini {
-  display: flex;
-  gap: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #414141;
-}
-
-.likes-count, .comentarios-count {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: #717171;
-  font-size: 0.9rem;
-}
-
-.likes-count i, .comentarios-count i {
-  color: #e81cff;
 }
 
 @media (max-width: 768px) {
@@ -235,9 +165,4 @@
     flex-direction: column;
     text-align: center;
   }
-
-  .publicaciones-list {
-    grid-template-columns: 1fr;
-  }
 }
-

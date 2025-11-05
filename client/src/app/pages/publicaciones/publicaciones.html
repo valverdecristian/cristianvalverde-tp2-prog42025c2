@@ -1,116 +1,46 @@
 <div class="publicaciones-container">
   <div class="header-section">
     <h2>Publicaciones</h2>
-    
+
     <div class="filtros">
-      <button 
-        class="btn-filtro" 
-        [class.active]="ordenamiento() === 'fecha'"
-        (click)="cambiarOrdenamiento('fecha')">
+      <button class="btn-filtro" [class.active]="ordenamiento() === 'fecha'" (click)="cambiarOrdenamiento('fecha')">
         <i class="bi bi-clock"></i> Por Fecha
       </button>
-      <button 
-        class="btn-filtro" 
-        [class.active]="ordenamiento() === 'meGusta'"
-        (click)="cambiarOrdenamiento('meGusta')">
+      <button class="btn-filtro" [class.active]="ordenamiento() === 'meGusta'" (click)="cambiarOrdenamiento('meGusta')">
         <i class="bi bi-heart-fill"></i> Por Me Gusta
       </button>
     </div>
   </div>
 
   @if (mensajeError()) {
-    <div class="mensaje-error">
-      {{ mensajeError() }}
-    </div>
-  }
-
-  @if (cargando() && publicaciones().length === 0) {
-    <div class="cargando">
-      <p>Cargando publicaciones...</p>
-    </div>
-  }
-
-  @if (publicaciones().length === 0 && !cargando()) {
-    <div class="sin-publicaciones">
-      <p>No hay publicaciones disponibles</p>
-    </div>
-  }
-
-  <div class="publicaciones-list">
-    @for (publicacion of publicaciones(); track publicacion._id) {
-      <div class="publicacion-card">
-        <div class="publicacion-header">
-          <div class="autor-info">
-            @if (publicacion.autor.imagen) {
-              <img 
-                [src]="getImagenUrl(publicacion.autor.imagen)" 
-                [alt]="publicacion.autor.username"
-                class="avatar">
-            } @else {
-              <div class="avatar-placeholder">
-                {{ publicacion.autor.username.charAt(0).toUpperCase() }}
-              </div>
-            }
-            <div class="autor-datos">
-              <strong>{{ publicacion.autor.username }}</strong>
-              @if (publicacion.autor.nombre && publicacion.autor.apellido) {
-                <span class="nombre-completo">
-                  {{ publicacion.autor.nombre }} {{ publicacion.autor.apellido }}
-                </span>
-              }
-            </div>
-          </div>
-          
-          @if (esMiPublicacion(publicacion)) {
-            <button 
-              class="btn-eliminar" 
-              (click)="eliminarPublicacion(publicacion._id)"
-              title="Eliminar publicación">
-              <i class="bi bi-trash"></i>
-            </button>
-          }
-        </div>
-
-        <div class="publicacion-contenido">
-          <h3>{{ publicacion.titulo }}</h3>
-          <p>{{ publicacion.descripcion }}</p>
-          
-          @if (publicacion.imagenUrl) {
-            <img 
-              [src]="getImagenUrl(publicacion.imagenUrl)" 
-              [alt]="publicacion.titulo"
-              class="publicacion-imagen">
-          }
-        </div>
-
-        <div class="publicacion-footer">
-          <button 
-            class="btn-like" 
-            [class.liked]="tieneLike(publicacion)"
-            (click)="toggleLike(publicacion)">
-            <i class="bi" [class.bi-heart]="!tieneLike(publicacion)" [class.bi-heart-fill]="tieneLike(publicacion)"></i>
-            <span>{{ publicacion.meGustaCount }}</span>
-          </button>
-          
-          <span class="fecha">
-            {{ publicacion.createdAt | date:'dd/MM/yyyy HH:mm' }}
-          </span>
-        </div>
-      </div>
-    }
+  <div class="mensaje-error">
+    {{ mensajeError() }}
   </div>
+  } @else {
+    @if (cargando() && publicaciones().length === 0) {
+      <div class="cargando">
+        <p>Cargando publicaciones...</p>
+      </div>
+    } @else if (publicaciones().length === 0) {
+      <div class="sin-publicaciones">
+        <p>No hay publicaciones disponibles</p>
+      </div>
+    } @else {
+      <div class="publicaciones-list">
+        @for (publicacion of publicaciones(); track publicacion._id) {
+        <app-publicacion [publicacion]="publicacion"></app-publicacion>
+        }
+      </div>
 
-  @if (tieneMasPublicaciones() && !cargando()) {
-    <div class="cargar-mas">
-      <button class="btn-cargar-mas" (click)="cargarMas()">
-        Cargar más publicaciones
-      </button>
-    </div>
-  }
-
-  @if (cargando() && publicaciones().length > 0) {
-    <div class="cargando-mas">
-      <p>Cargando...</p>
-    </div>
+      @if (tieneMasPublicaciones() && !cargando()) {
+      <div class="cargar-mas">
+        <button class="btn-cargar-mas" (click)="cargarMas()">Cargar más publicaciones</button>
+      </div>
+      } @else if (cargando()) {
+      <div class="cargando-mas">
+        <p>Cargando...</p>
+      </div>
+      }
+    }
   }
 </div>

@@ -1,0 +1,178 @@
+.publicacion-card {
+  background: linear-gradient(#212121, #212121) padding-box,
+    linear-gradient(145deg, transparent 35%, #e81cff, #40c9ff) border-box;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 1.5rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.publicacion-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(232, 28, 255, 0.3);
+}
+
+.publicacion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.autor-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e81cff;
+}
+
+.avatar-placeholder {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e81cff, #40c9ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+  color: white;
+}
+
+.autor-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.autor-datos strong {
+  color: #e81cff;
+  font-size: 1.5rem;
+}
+
+.nombre-completo {
+  color: #717171;
+  font-size: 1rem;
+}
+
+.btn-eliminar {
+  background: transparent;
+  border: 1px solid #ff4444;
+  color: #ff4444;
+  padding: 0.5rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-eliminar:hover {
+  background: #ff4444;
+  color: white;
+}
+
+.btn-eliminar i {
+  font-size: 1.25rem;
+}
+
+.publicacion-contenido {
+  margin-bottom: 1rem;
+}
+
+.publicacion-contenido h3 {
+  color: #e4c84b;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.publicacion-contenido p {
+  color: #d0d0d0;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.publicacion-imagen {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+
+.publicacion-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid #414141;
+}
+
+.btn-like {
+  background: transparent;
+  border: 1px solid #414141;
+  color: #717171;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-like:hover {
+  border-color: #e81cff;
+  color: #e81cff;
+}
+
+.btn-like.liked {
+  border-color: #e81cff;
+  color: #e81cff;
+  background: rgba(232, 28, 255, 0.1);
+}
+
+.btn-like i {
+  font-size: 1.25rem;
+}
+
+.btn-like span {
+  font-weight: 600;
+}
+
+.fecha {
+  color: #40c9ff;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .publicacion-card {
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .publicacion-contenido h3 {
+    font-size: 1.25rem;
+  }
+
+  .avatar,
+  .avatar-placeholder {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+  }
+
+  .btn-like {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .fecha {
+    font-size: 0.8rem;
+  }
+}

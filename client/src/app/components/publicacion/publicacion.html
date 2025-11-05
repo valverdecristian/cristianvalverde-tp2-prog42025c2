@@ -1,0 +1,48 @@
+<div class="publicacion-card">
+  <div class="publicacion-header">
+    <div class="autor-info">
+      @if (publicacion().autor.imagen) {
+      <img [src]="getImagenUrl(publicacion().autor.imagen)" [alt]="publicacion().autor.username" class="avatar"/>
+      } @else {
+      <div class="avatar-placeholder">
+        {{ publicacion().autor.username.charAt(0).toUpperCase() }}
+      </div>
+      }
+      
+      <div class="autor-datos">
+        <strong>{{ publicacion().autor.username }}</strong>
+        @if (publicacion().autor.nombre && publicacion().autor.apellido) {
+        <span class="nombre-completo">
+          {{ publicacion().autor.nombre }} {{ publicacion().autor.apellido }}
+        </span>
+        }
+      </div>
+    </div>
+
+    @if (esMiPublicacion()) {
+    <button class="btn-eliminar" (click)="eliminar()" title="Eliminar publicación">
+      <i class="bi bi-trash"></i>
+    </button>
+    }
+  </div>
+
+  <div class="publicacion-contenido">
+    <h3>{{ publicacion().titulo }}</h3>
+    <p>{{ publicacion().descripcion }}</p>
+
+    @if (publicacion().imagenUrl) {
+    <img [src]="getImagenUrl(publicacion().imagenUrl)" [alt]="publicacion().titulo" class="publicacion-imagen"/>
+    }
+  </div>
+
+  <div class="publicacion-footer">
+    <button class="btn-like" [class.liked]="tieneLike()" (click)="toggleLike()">
+      <i class="bi" [class.bi-heart]="!tieneLike()" [class.bi-heart-fill]="tieneLike()"></i>
+      <span>{{ publicacion().meGustaCount }}</span>
+    </button>
+
+    <span class="fecha">
+      {{ publicacion().createdAt | date : 'dd/MM/yyyy HH:mm' }}
+    </span>
+  </div>
+</div>

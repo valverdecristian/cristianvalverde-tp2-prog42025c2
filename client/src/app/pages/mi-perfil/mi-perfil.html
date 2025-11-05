@@ -1,105 +1,73 @@
 <div class="perfil-container">
   @if (cargando()) {
-    <div class="cargando">
-      <p>Cargando perfil...</p>
-    </div>
-  }
-
-  @if (mensajeError()) {
-    <div class="mensaje-error">
-      {{ mensajeError() }}
-    </div>
-  }
-
-  @if (usuario() && !cargando()) {
-    <div class="perfil-card">
-      <div class="perfil-header">
-        <div class="avatar-section">
-          @if (usuario()!.imagen) {
-            <img 
-              [src]="getImagenUrl(usuario()!.imagen)" 
-              [alt]="usuario()!.username"
-              class="avatar-grande">
-          } @else {
-            <div class="avatar-placeholder-grande">
-              {{ usuario()!.username.charAt(0).toUpperCase() }}
-            </div>
-          }
+  <div class="cargando">
+    <p>Cargando perfil...</p>
+  </div>
+  } @if (mensajeError()) {
+  <div class="mensaje-error">
+    {{ mensajeError() }}
+  </div>
+  } @if (usuario() && !cargando()) {
+  <div class="perfil-card">
+    <div class="perfil-header">
+      <div class="avatar-section">
+        @if (usuario()!.imagen) {
+        <img
+          [src]="getImagenUrl(usuario()!.imagen)"
+          [alt]="usuario()!.username"
+          class="avatar-grande"
+        />
+        } @else {
+        <div class="avatar-placeholder-grande">
+          {{ usuario()!.username.charAt(0).toUpperCase() }}
         </div>
-        
-        <div class="perfil-info">
-          <h2>{{ usuario()!.nombre }} {{ usuario()!.apellido }}</h2>
-          <p class="username">@{{ usuario()!.username }}</p>
-          <p class="email">{{ usuario()!.email }}</p>
-        </div>
-      </div>
-
-      <div class="perfil-detalles">
-        <div class="detalle-item">
-          <strong>Fecha de nacimiento:</strong>
-          <span>{{ formatearFecha(usuario()!.fechaNacimiento) }}</span>
-          <span class="edad">({{ calcularEdad(usuario()!.fechaNacimiento) }} años)</span>
-        </div>
-
-        @if (usuario()!.descripcion) {
-          <div class="detalle-item descripcion">
-            <strong>Descripción:</strong>
-            <p>{{ usuario()!.descripcion }}</p>
-          </div>
         }
+      </div>
 
-        <div class="detalle-item">
-          <strong>Perfil:</strong>
-          <span class="badge" [class.badge-admin]="usuario()!.perfil === 'administrador'">
-            {{ usuario()!.perfil }}
-          </span>
-        </div>
+      <div class="perfil-info">
+        <h2>{{ usuario()!.nombre }} {{ usuario()!.apellido }}</h2>
+        <p class="username">@{{ usuario()!.username }}</p>
+        <p class="email">{{ usuario()!.email }}</p>
       </div>
     </div>
 
-    <div class="publicaciones-section">
-      <h3>Mis Últimas Publicaciones</h3>
-      
-      @if (publicaciones().length === 0) {
-        <div class="sin-publicaciones">
-          <p>No tienes publicaciones aún</p>
-        </div>
+    <div class="perfil-detalles">
+      <div class="detalle-item">
+        <strong>Fecha de nacimiento:</strong>
+        <span>{{ formatearFecha(usuario()!.fechaNacimiento) }}</span>
+        <span class="edad">({{ calcularEdad(usuario()!.fechaNacimiento) }} años)</span>
+      </div>
+
+      @if (usuario()!.descripcion) {
+      <div class="detalle-item descripcion">
+        <strong>Descripción:</strong>
+        <p>{{ usuario()!.descripcion }}</p>
+      </div>
       }
 
-      <div class="publicaciones-list">
-        @for (publicacion of publicaciones(); track publicacion._id) {
-          <div class="publicacion-card-mini">
-            <div class="publicacion-header-mini">
-              <h4>{{ publicacion.titulo }}</h4>
-              <span class="fecha-mini">
-                {{ publicacion.createdAt | date:'dd/MM/yyyy' }}
-              </span>
-            </div>
-            
-            <p class="descripcion-mini">{{ publicacion.descripcion }}</p>
-            
-            @if (publicacion.imagenUrl) {
-              <img 
-                [src]="getImagenUrl(publicacion.imagenUrl)" 
-                [alt]="publicacion.titulo"
-                class="imagen-mini">
-            }
-
-            <div class="publicacion-footer-mini">
-              <span class="likes-count">
-                <i class="bi bi-heart-fill"></i>
-                {{ publicacion.meGustaCount }}
-              </span>
-              @if (publicacion.comentarios && publicacion.comentarios.length > 0) {
-                <span class="comentarios-count">
-                  <i class="bi bi-chat"></i>
-                  {{ publicacion.comentarios.length }}
-                </span>
-              }
-            </div>
-          </div>
-        }
+      <div class="detalle-item">
+        <strong>Perfil:</strong>
+        <span class="badge" [class.badge-admin]="usuario()!.perfil === 'administrador'">
+          {{ usuario()!.perfil }}
+        </span>
       </div>
     </div>
+  </div>
+
+  <div class="publicaciones-section">
+    <h3>Mis Últimas Publicaciones</h3>
+
+    @if (publicaciones().length === 0) {
+    <div class="sin-publicaciones">
+      <p>No tienes publicaciones aún</p>
+    </div>
+    }
+
+    <div class="publicaciones-list">
+      @for (publicacion of publicaciones(); track publicacion._id) {
+      <app-publicacion [publicacion]="publicacion"></app-publicacion>
+      }
+    </div>
+  </div>
   }
 </div>

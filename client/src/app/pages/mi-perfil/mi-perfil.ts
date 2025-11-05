@@ -6,10 +6,11 @@ import { AuthService } from '../../services/auth.service';
 import { Usuario } from '../../interfaces/usuario';
 import { Publicacion } from '../../interfaces/publicacion';
 import { environment } from '../../../environments/environment';
+import { PublicacionComponent } from '../../components/publicacion/publicacion';
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [CommonModule],
+  imports: [CommonModule, PublicacionComponent],
   templateUrl: './mi-perfil.html',
   styleUrl: './mi-perfil.css',
 })
@@ -19,7 +20,7 @@ export class MiPerfil implements OnInit {
   cargando = signal(true);
   mensajeError = signal('');
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private router: Router) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private router: Router ) {}
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -27,7 +28,7 @@ export class MiPerfil implements OnInit {
 
   cargarDatos(): void {
     const usuario = this.authService.obtenerUsuario();
-    
+
     if (!usuario) {
       this.router.navigate(['/login']);
       return;
@@ -37,8 +38,12 @@ export class MiPerfil implements OnInit {
     this.cargando.set(false);
 
     this.publicacionesService.listar(3, 0, 'fecha', usuario._id).subscribe({
-      next: (publicaciones) => {this.publicaciones.set(publicaciones)},
-      error: (error) => { console.error('Error al cargar publicaciones:', error)}
+      next: (publicaciones) => {
+        this.publicaciones.set(publicaciones);
+      },
+      error: (error) => {
+        console.error('Error al cargar publicaciones:', error);
+      },
     });
   }
 
