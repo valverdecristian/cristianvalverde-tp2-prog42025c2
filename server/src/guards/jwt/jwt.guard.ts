@@ -1,9 +1,16 @@
-import {CanActivate, ExecutionContext, Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { JsonWebTokenError, TokenExpiredError, verify } from 'jsonwebtoken';
 import { Observable } from 'rxjs';
 
-const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_SECRET: string =
+  process.env.JWT_SECRET || 'mi-clave-secreta-super-segura';
 
 @Injectable()
 export class JwtGuard implements CanActivate {
