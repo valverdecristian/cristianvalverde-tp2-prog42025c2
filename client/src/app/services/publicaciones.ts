@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Publicacion } from '../interfaces/publicacion';
 
@@ -8,7 +8,10 @@ import { Publicacion } from '../interfaces/publicacion';
   providedIn: 'root',
 })
 export class PublicacionesService {
+
   public apiUrl = `${environment.apiUrl}/publicaciones`;
+  private publicacionesSignal = signal<Publicacion[]>([]);
+  readonly publicaciones = this.publicacionesSignal.asReadonly();
 
   constructor(private http: HttpClient) {}
 
@@ -16,12 +19,7 @@ export class PublicacionesService {
     return new HttpHeaders({});
   }
 
-  listar(
-    limit: number = 10,
-    offset: number = 0,
-    sortBy: 'fecha' | 'meGusta' = 'fecha',
-    userId?: string
-  ): Observable<Publicacion[]> {
+  listar(limit: number = 10, offset: number = 0, sortBy: 'fecha' | 'meGusta' = 'fecha', userId?: string): Observable<Publicacion[]> {
     let params = new HttpParams()
       .set('limit', limit.toString())
       .set('offset', offset.toString())
@@ -31,7 +29,15 @@ export class PublicacionesService {
       params = params.set('userId', userId);
     }
 
-    return this.http.get<Publicacion[]>(this.apiUrl, { params });
+    return this.http.get<Publicacion[]>(this.apiUrl, { params }).pipe(
+      tap((publicaciones) => {
+        if (offset === 0) {
+          this.publicacionesSignal.set(publicaciones);
+        } else {
+          this.publicacionesSignal.set([...this.publicacionesSignal(), ...publicaciones]);
+        }
+      })
+    );
   }
 
   obtenerPorId(id: string): Observable<Publicacion> {
@@ -45,9 +51,15 @@ export class PublicacionesService {
       formData.append('autorId', usuario._id);
     }
 
-    return this.http.post<Publicacion>(this.apiUrl, formData, {
-      headers: this.getHeaders(),
-    });
+    return this.http
+      .post<Publicacion>(this.apiUrl, formData, {
+        headers: this.getHeaders(),
+      })
+      .pipe(
+        tap((nuevaPublicacion) => {
+          this.publicacionesSignal.set([nuevaPublicacion, ...this.publicacionesSignal()]);
+        })
+      );
   }
 
   eliminar(id: string): Observable<any> {
@@ -57,10 +69,16 @@ export class PublicacionesService {
     }
     const usuario = JSON.parse(usuarioStr);
 
-    return this.http.delete(`${this.apiUrl}/${id}`, {
-      headers: this.getHeaders(),
-      params: { userId: usuario._id },
-    });
+    return this.http
+      .delete(`${this.apiUrl}/${id}`, {
+        headers: this.getHeaders(),
+        params: { userId: usuario._id },
+      })
+      .pipe(
+        tap(() => {
+          this.publicacionesSignal.set(this.publicacionesSignal().filter((p) => p._id !== id));
+        })
+      );
   }
 
   darMeGusta(id: string): Observable<Publicacion> {
@@ -70,14 +88,20 @@ export class PublicacionesService {
     }
     const usuario = JSON.parse(usuarioStr);
 
-    return this.http.post<Publicacion>(
-      `${this.apiUrl}/${id}/like`,
-      {},
-      {
-        headers: this.getHeaders(),
-        params: { userId: usuario._id },
-      }
-    );
+    return this.http
+      .post<Publicacion>(
+        `${this.apiUrl}/${id}/like`,
+        {},
+        {
+          headers: this.getHeaders(),
+          params: { userId: usuario._id },
+        }
+      )
+      .pipe(
+        tap((publicacionActualizada) => {
+          this.actualizarPublicacion(publicacionActualizada);
+        })
+      );
   }
 
   quitarMeGusta(id: string): Observable<Publicacion> {
@@ -87,9 +111,30 @@ export class PublicacionesService {
     }
     const usuario = JSON.parse(usuarioStr);
 
-    return this.http.delete<Publicacion>(`${this.apiUrl}/${id}/like`, {
-      headers: this.getHeaders(),
-      params: { userId: usuario._id },
-    });
+    return this.http
+      .delete<Publicacion>(`${this.apiUrl}/${id}/like`, {
+        headers: this.getHeaders(),
+        params: { userId: usuario._id },
+      })
+      .pipe(
+        tap((publicacionActualizada) => {
+          this.actualizarPublicacion(publicacionActualizada);
+        })
+      );
+  }
+
+  private actualizarPublicacion(publicacionActualizada: Publicacion) {
+    const publicaciones = this.publicacionesSignal();
+    const index = publicaciones.findIndex((p) => p._id === publicacionActualizada._id);
+
+    if (index !== -1) {
+      const nuevasPublicaciones = [...publicaciones];
+      nuevasPublicaciones[index] = publicacionActualizada;
+      this.publicacionesSignal.set(nuevasPublicaciones);
+    }
+  }
+
+  limpiarEstado() {
+    this.publicacionesSignal.set([]);
   }
 }

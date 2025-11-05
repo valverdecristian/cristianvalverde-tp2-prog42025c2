@@ -1,7 +1,5 @@
-import { Controller, Get, Post, Body, Query, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile, Delete, Param,
-  UnauthorizedException, 
-  UseGuards,
-  Req} from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile,
+  Delete, Param, UnauthorizedException, UseGuards, Req } from '@nestjs/common';
 import { PublicacionesService } from './publicaciones.service';
 import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -13,8 +11,13 @@ export class PublicacionesController {
 
   @Post()
   @UseInterceptors(FileInterceptor('imagen'))
-  crearPublicacion(@Body() createDto: CreatePublicacionDto & { autorId?: string }, @UploadedFile() file: Express.Multer.File ) {
-    const imagenUrl = file ? `/uploads/publicaciones/${file.filename}` : undefined;
+  crearPublicacion(
+    @Body() createDto: CreatePublicacionDto & { autorId?: string },
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const imagenUrl = file
+      ? `/uploads/publicaciones/${file.filename}`
+      : undefined;
     const autorId = createDto.autorId || '';
 
     return this.publicacionesService.create(createDto, autorId, imagenUrl);
@@ -32,16 +35,22 @@ export class PublicacionesController {
 
   @UseGuards(JwtGuard)
   @Delete(':id')
-  async eliminarPublicacion( @Param('id') id: string, @Req() req: any ) {
+  async eliminarPublicacion(@Param('id') id: string, @Req() req: any) {
     const publicacion = await this.publicacionesService.findOne(id);
     const userId = req.user?.id;
+    const userRole = req.user?.perfil;
 
     if (!userId) {
       throw new UnauthorizedException('Se requiere el ID del usuario');
     }
 
-    if (publicacion.autor.toString() !== userId) {
-      throw new UnauthorizedException('No tienes permiso para eliminar esta publicación');
+    const esAutor = publicacion.autor.toString() === userId;
+    const esAdmin = userRole === 'administrador';
+
+    if (!esAutor && !esAdmin) {
+      throw new UnauthorizedException(
+        'No tienes permiso para eliminar esta publicación',
+      );
     }
 
     return this.publicacionesService.bajaLogica(id);

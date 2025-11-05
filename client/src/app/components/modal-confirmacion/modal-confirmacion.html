@@ -1,0 +1,27 @@
+@if (mostrarModal()) {
+<div class="modal-overlay" (click)="cerrarSiFondoClick($event)">
+  <div class="modal-contenido">
+    <div class="modal-header">
+      <h3>{{ config().titulo }}</h3>
+      <button class="btn-cerrar" (click)="cancelar()">
+        <i class="bi bi-x"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <p>{{ config().mensaje }}</p>
+    </div>
+
+    <div class="modal-footer">
+      @if (!config().soloAlerta) {
+      <button class="btn btn-cancelar" (click)="cancelar()">
+        {{ config().textoCancelar }}
+      </button>
+      }
+      <button class="btn btn-confirmar" (click)="confirmar()">
+        {{ config().textoConfirmar }}
+      </button>
+    </div>
+  </div>
+</div>
+}

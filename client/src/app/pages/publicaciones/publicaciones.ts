@@ -1,7 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PublicacionesService } from '../../services/publicaciones';
-import { Publicacion } from '../../interfaces/publicacion';
 import { PublicacionComponent } from '../../components/publicacion/publicacion';
 
 @Component({
@@ -11,7 +10,8 @@ import { PublicacionComponent } from '../../components/publicacion/publicacion';
   styleUrl: './publicaciones.css',
 })
 export class Publicaciones implements OnInit {
-  publicaciones = signal<Publicacion[]>([]);
+
+  publicaciones = computed(() => this.publicacionesService.publicaciones());
   cargando = signal(false);
   ordenamiento = signal<'fecha' | 'meGusta'>('fecha');
   paginaActual = signal(0);
@@ -21,11 +21,11 @@ export class Publicaciones implements OnInit {
 
   constructor(private publicacionesService: PublicacionesService) {}
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.cargarPublicaciones();
   }
 
-  cargarPublicaciones(): void {
+  cargarPublicaciones() {
     this.cargando.set(true);
     this.mensajeError.set('');
 
@@ -33,12 +33,6 @@ export class Publicaciones implements OnInit {
 
     this.publicacionesService.listar(this.limitePorPagina, offset, this.ordenamiento()).subscribe({
       next: (publicaciones) => {
-        if (this.paginaActual() === 0) {
-          this.publicaciones.set(publicaciones);
-        } else {
-          this.publicaciones.set([...this.publicaciones(), ...publicaciones]);
-        }
-
         this.tieneMasPublicaciones.set(publicaciones.length === this.limitePorPagina);
         this.cargando.set(false);
       },
@@ -50,7 +44,7 @@ export class Publicaciones implements OnInit {
     });
   }
 
-  cambiarOrdenamiento(nuevoOrden: 'fecha' | 'meGusta'): void {
+  cambiarOrdenamiento(nuevoOrden: 'fecha' | 'meGusta') {
     if (this.ordenamiento() === nuevoOrden) return;
 
     this.ordenamiento.set(nuevoOrden);
@@ -58,7 +52,7 @@ export class Publicaciones implements OnInit {
     this.cargarPublicaciones();
   }
 
-  cargarMas(): void {
+  cargarMas() {
     this.paginaActual.set(this.paginaActual() + 1);
     this.cargarPublicaciones();
   }

@@ -4,6 +4,7 @@ import { Publicacion } from '../../interfaces/publicacion';
 import { environment } from '../../../environments/environment';
 import { PublicacionesService } from '../../services/publicaciones';
 import { AuthService } from '../../services/auth.service';
+import { ModalService } from '../../services/modal.service';
 
 @Component({
   selector: 'app-publicacion',
@@ -26,41 +27,54 @@ export class PublicacionComponent {
     return this.publicacion().meGusta.some((id) => id.toString() === usuario._id.toString());
   });
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService) {}
+  constructor(
+    private publicacionesService: PublicacionesService,
+    private authService: AuthService,
+    private modalService: ModalService
+  ) {}
 
-  toggleLike(): void {
+  toggleLike() {
     const publicacion = this.publicacion();
 
     if (this.tieneLike()) {
       this.publicacionesService.quitarMeGusta(publicacion._id).subscribe({
-        next: () => {
-          console.log('Me gusta eliminado');
-        },
         error: (error) => {
           console.error('Error al quitar me gusta:', error);
+          this.modalService.alerta({
+            titulo: 'Error',
+            mensaje: 'Error al quitar me gusta. Por favor, intenta de nuevo.',
+          });
         },
       });
     } else {
       this.publicacionesService.darMeGusta(publicacion._id).subscribe({
-        next: () => {
-          console.log('Me gusta agregado');
-        },
         error: (error) => {
           console.error('Error al dar me gusta:', error);
+          this.modalService.alerta({
+            titulo: 'Error',
+            mensaje: 'Error al dar me gusta. Por favor, intenta de nuevo.',
+          });
         },
       });
     }
   }
 
-  eliminar(): void {
-    if (confirm('¿Estás seguro de que deseas eliminar esta publicación?')) {
+  async eliminar(): Promise<void> {
+    const confirmado = await this.modalService.confirmar({
+      titulo: 'Confirmar eliminación',
+      mensaje: '¿Estás seguro de que deseas eliminar esta publicación?',
+      textoConfirmar: 'Eliminar',
+      textoCancelar: 'Cancelar',
+    });
+
+    if (confirmado) {
       this.publicacionesService.eliminar(this.publicacion()._id).subscribe({
-        next: () => {
-          console.log('Publicación eliminada');
-        },
         error: (error) => {
           console.error('Error al eliminar publicación:', error);
-          alert('Error al eliminar la publicación');
+          this.modalService.alerta({
+            titulo: 'Error',
+            mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo.',
+          });
         },
       });
     }

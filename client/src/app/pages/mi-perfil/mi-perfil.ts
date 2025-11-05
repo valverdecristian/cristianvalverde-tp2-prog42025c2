@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PublicacionesService } from '../../services/publicaciones';
@@ -20,13 +20,26 @@ export class MiPerfil implements OnInit {
   cargando = signal(true);
   mensajeError = signal('');
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private router: Router ) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private router: Router) {
+    effect(() => {
+      const usuario = this.usuario();
+      const todasLasPublicaciones = this.publicacionesService.publicaciones();
 
-  ngOnInit(): void {
+      if (usuario && todasLasPublicaciones.length > 0) {
+        const misPublicaciones = todasLasPublicaciones
+          .filter((p) => p.autor._id.toString() === usuario._id.toString())
+          .slice(0, 3);
+
+        this.publicaciones.set(misPublicaciones);
+      }
+    });
+  }
+
+  ngOnInit() {
     this.cargarDatos();
   }
 
-  cargarDatos(): void {
+  cargarDatos() {
     const usuario = this.authService.obtenerUsuario();
 
     if (!usuario) {
@@ -43,6 +56,7 @@ export class MiPerfil implements OnInit {
       },
       error: (error) => {
         console.error('Error al cargar publicaciones:', error);
+        this.mensajeError.set('Error al cargar las publicaciones');
       },
     });
   }
