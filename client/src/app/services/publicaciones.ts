@@ -8,7 +8,6 @@ import { Publicacion } from '../interfaces/publicacion';
   providedIn: 'root',
 })
 export class PublicacionesService {
-
   public apiUrl = `${environment.apiUrl}/publicaciones`;
   private publicacionesSignal = signal<Publicacion[]>([]);
   readonly publicaciones = this.publicacionesSignal.asReadonly();
@@ -16,10 +15,21 @@ export class PublicacionesService {
   constructor(private http: HttpClient) {}
 
   private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    if (token) {
+      return new HttpHeaders({
+        Authorization: `Bearer ${token}`,
+      });
+    }
     return new HttpHeaders({});
   }
 
-  listar(limit: number = 10, offset: number = 0, sortBy: 'fecha' | 'meGusta' = 'fecha', userId?: string): Observable<Publicacion[]> {
+  listar(
+    limit: number = 10,
+    offset: number = 0,
+    sortBy: 'fecha' | 'meGusta' = 'fecha',
+    userId?: string
+  ): Observable<Publicacion[]> {
     let params = new HttpParams()
       .set('limit', limit.toString())
       .set('offset', offset.toString())

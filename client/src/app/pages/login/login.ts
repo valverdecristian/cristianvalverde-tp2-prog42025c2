@@ -46,22 +46,46 @@ export class Login {
     this.mensajeError = '';
     this.authService.login(this.loginForm.value).subscribe({
       next: (res: any) => {
-        if (res.data) {
-          this.authStateService.setUsuario(res.data);
+        console.log('Respuesta del login:', res); // Debug
+        console.log('res.data:', res.data); // Debug
+        console.log('res.data.token:', res.data?.token); // Debug
+        console.log('res.data.usuario:', res.data?.usuario); // Debug
+
+        if (!res.data) {
+          this.mensajeError = 'No se recibieron los datos del usuario';
+          this.cargando = false;
+          return;
         }
 
-        this.mensajeExito = res.message || 'Inicio de sesión exitoso';
-        this.cargando = false;
+        // Guardar el token
+        if (res.data.token) {
+          this.authStateService.setToken(res.data.token);
+          console.log('✅ Token guardado:', res.data.token); // Debug
+          console.log('✅ Token verificado en localStorage:', localStorage.getItem('token')); // Debug
+        } else {
+          console.warn('⚠️ No se recibió token en la respuesta. Data:', res.data);
+        }
 
-        if (res.data) {
+        // Guardar el usuario
+        const usuario = res.data.usuario || res.data;
+        if (usuario && usuario._id) {
+          this.authStateService.setUsuario(usuario);
+          console.log('✅ Usuario guardado:', usuario); // Debug
+
+          this.mensajeExito = res.message || 'Inicio de sesión exitoso';
+          this.cargando = false;
+
+          // Navegar al perfil
           this.router.navigate(['/mi-perfil']);
         } else {
-          this.mensajeError = 'No se recibieron los datos del usuario';
+          this.mensajeError = 'No se recibió la información del usuario';
+          this.cargando = false;
         }
       },
       error: (err) => {
         this.cargando = false;
         this.mensajeError = err.error?.message || 'Error al iniciar sesión';
+        console.error('Error en login:', err); // Debug
       },
     });
   }

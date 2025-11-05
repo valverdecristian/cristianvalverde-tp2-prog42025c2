@@ -33,6 +33,14 @@ export class AuthService {
     this.usuarioSignal.set(usuario);
   }
 
+  setToken(token: string): void {
+    localStorage.setItem('token', token);
+  }
+
+  obtenerToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
   estaLogueado(): boolean {
     return this.usuarioSignal() !== null;
   }

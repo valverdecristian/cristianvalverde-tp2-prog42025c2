@@ -40,9 +40,12 @@ export class PublicacionComponent {
       this.publicacionesService.quitarMeGusta(publicacion._id).subscribe({
         error: (error) => {
           console.error('Error al quitar me gusta:', error);
+          console.error('Status:', error.status);
+          console.error('Mensaje:', error.error?.message || error.message);
           this.modalService.alerta({
             titulo: 'Error',
-            mensaje: 'Error al quitar me gusta. Por favor, intenta de nuevo.',
+            mensaje:
+              error.error?.message || 'Error al quitar me gusta. Por favor, intenta de nuevo.',
           });
         },
       });
@@ -50,9 +53,11 @@ export class PublicacionComponent {
       this.publicacionesService.darMeGusta(publicacion._id).subscribe({
         error: (error) => {
           console.error('Error al dar me gusta:', error);
+          console.error('Status:', error.status);
+          console.error('Mensaje:', error.error?.message || error.message);
           this.modalService.alerta({
             titulo: 'Error',
-            mensaje: 'Error al dar me gusta. Por favor, intenta de nuevo.',
+            mensaje: error.error?.message || 'Error al dar me gusta. Por favor, intenta de nuevo.',
           });
         },
       });
