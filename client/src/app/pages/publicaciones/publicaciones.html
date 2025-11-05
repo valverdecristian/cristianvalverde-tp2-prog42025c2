@@ -1,46 +1,121 @@
 <div class="publicaciones-container">
-  <div class="header-section">
-    <h2>Publicaciones</h2>
-
-    <div class="filtros">
-      <button class="btn-filtro" [class.active]="ordenamiento() === 'fecha'" (click)="cambiarOrdenamiento('fecha')">
-        <i class="bi bi-clock"></i> Por Fecha
-      </button>
-      <button class="btn-filtro" [class.active]="ordenamiento() === 'meGusta'" (click)="cambiarOrdenamiento('meGusta')">
-        <i class="bi bi-heart-fill"></i> Por Me Gusta
+  <div class="crear-publicacion-card">
+    @if (!mostrarFormulario()) {
+    <div class="crear-publicacion-trigger" (click)="toggleFormulario()">
+      <div class="user-avatar">
+        <i class="bi bi-person-circle"></i>
+      </div>
+      <div class="input-placeholder">¿Qué estás pensando, {{ nombreUsuario() }}?</div>
+    </div>
+    <div class="acciones-rapidas">
+      <button class="btn-accion" (click)="toggleFormulario()">
+        <i class="bi bi-image text-success"></i>
+        <span>Foto</span>
       </button>
     </div>
+    } @else {
+    <div class="crear-publicacion-header">
+      <h3>Crear publicación</h3>
+      <button class="btn-cerrar" (click)="toggleFormulario()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="publicacionForm" (ngSubmit)="crearPublicacion()">
+      <div class="crear-publicacion-body">
+        <div class="user-info">
+          <div class="user-avatar">
+            <i class="bi bi-person-circle"></i>
+          </div>
+          <div class="user-name">{{ nombreUsuario() }}</div>
+        </div>
+
+        <textarea
+          formControlName="titulo"
+          placeholder="Título de tu publicación"
+          class="input-titulo"
+          rows="1"
+        ></textarea>
+
+        <textarea
+          formControlName="descripcion"
+          placeholder="¿Qué estás pensando, {{ nombreUsuario() }}?"
+          class="input-descripcion"
+          rows="4"
+        ></textarea>
+
+        @if (vistaPrevia) {
+        <div class="imagen-preview-container">
+          <img [src]="vistaPrevia" alt="Vista previa" class="imagen-preview" />
+          <button type="button" class="btn-eliminar-preview" (click)="eliminarImagen()">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        </div>
+        } @if (!vistaPrevia) {
+        <div class="agregar-imagen-section">
+          <label for="imagen-input" class="agregar-imagen-btn">
+            <i class="bi bi-image"></i>
+            <span>Agregar foto</span>
+          </label>
+          <input
+            type="file"
+            id="imagen-input"
+            accept="image/jpg,image/jpeg,image/png"
+            (change)="onImagenSeleccionada($event)"
+            style="display: none"
+          />
+        </div>
+        }
+      </div>
+
+      <div class="crear-publicacion-footer">
+        <button type="submit" class="btn-publicar-fb" [disabled]="publicacionForm.invalid || enviandoPublicacion()">
+          @if (enviandoPublicacion()) {
+          <span>Publicando...</span>
+          } @else {
+          <span>Publicar</span>
+          }
+        </button>
+      </div>
+    </form>
+    }
+  </div>
+
+  <div class="filtros">
+    <button class="btn-filtro" [class.active]="ordenamiento() === 'fecha'" (click)="cambiarOrdenamiento('fecha')">
+      <i class="bi bi-clock"></i> Por Fecha
+    </button>
+    <button class="btn-filtro" [class.active]="ordenamiento() === 'meGusta'" (click)="cambiarOrdenamiento('meGusta')">
+      <i class="bi bi-heart-fill"></i> Por Me Gusta
+    </button>
   </div>
 
   @if (mensajeError()) {
   <div class="mensaje-error">
     {{ mensajeError() }}
   </div>
+  } @else { @if (cargando() && publicaciones().length === 0) {
+  <div class="cargando">
+    <p>Cargando publicaciones...</p>
+  </div>
+  } @else if (publicaciones().length === 0) {
+  <div class="sin-publicaciones">
+    <p>No hay publicaciones disponibles</p>
+  </div>
   } @else {
-    @if (cargando() && publicaciones().length === 0) {
-      <div class="cargando">
-        <p>Cargando publicaciones...</p>
-      </div>
-    } @else if (publicaciones().length === 0) {
-      <div class="sin-publicaciones">
-        <p>No hay publicaciones disponibles</p>
-      </div>
-    } @else {
-      <div class="publicaciones-list">
-        @for (publicacion of publicaciones(); track publicacion._id) {
-        <app-publicacion [publicacion]="publicacion"></app-publicacion>
-        }
-      </div>
-
-      @if (tieneMasPublicaciones() && !cargando()) {
-      <div class="cargar-mas">
-        <button class="btn-cargar-mas" (click)="cargarMas()">Cargar más publicaciones</button>
-      </div>
-      } @else if (cargando()) {
-      <div class="cargando-mas">
-        <p>Cargando...</p>
-      </div>
-      }
+  <div class="publicaciones-list">
+    @for (publicacion of publicaciones(); track publicacion._id) {
+    <app-publicacion [publicacion]="publicacion"></app-publicacion>
     }
-  }
+  </div>
+
+  @if (tieneMasPublicaciones() && !cargando()) {
+  <div class="cargar-mas">
+    <button class="btn-cargar-mas" (click)="cargarMas()">Cargar más publicaciones</button>
+  </div>
+  } @else if (cargando()) {
+  <div class="cargando-mas">
+    <p>Cargando...</p>
+  </div>
+  } } }
 </div>
