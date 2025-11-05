@@ -12,8 +12,7 @@ import { diskStorage } from 'multer';
     MulterModule.register({storage: diskStorage({
         destination: './uploads/publicaciones',
         filename: (req, file, cb) => {
-          const uniqueSuffix =
-            Date.now() + '-' + Math.round(Math.random() * 1e9);
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           const extension = file.originalname.split('.').pop();
           cb(null, `${uniqueSuffix}.${extension}`);
         },
