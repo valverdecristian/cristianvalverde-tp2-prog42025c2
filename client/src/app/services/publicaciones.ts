@@ -17,9 +17,7 @@ export class PublicacionesService {
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');
     if (token) {
-      return new HttpHeaders({
-        Authorization: `Bearer ${token}`,
-      });
+      return new HttpHeaders({ Authorization: `Bearer ${token}` });
     }
     return new HttpHeaders({});
   }
@@ -73,16 +71,9 @@ export class PublicacionesService {
   }
 
   eliminar(id: string): Observable<any> {
-    const usuarioStr = localStorage.getItem('usuario');
-    if (!usuarioStr) {
-      throw new Error('Usuario no autenticado');
-    }
-    const usuario = JSON.parse(usuarioStr);
-
     return this.http
       .delete(`${this.apiUrl}/${id}`, {
         headers: this.getHeaders(),
-        params: { userId: usuario._id },
       })
       .pipe(
         tap(() => {

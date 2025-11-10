@@ -17,8 +17,9 @@ export class PublicacionComponent {
 
   esMiPublicacion = computed(() => {
     const usuario = this.authService.obtenerUsuario();
-    if (!usuario) return false;
-    return this.publicacion().autor._id.toString() === usuario._id.toString();
+    const publicacion = this.publicacion();
+    if (!usuario || !publicacion?.autor?._id) return false;
+    return publicacion.autor._id.toString() === usuario._id.toString();
   });
 
   tieneLike = computed(() => {
@@ -27,11 +28,7 @@ export class PublicacionComponent {
     return this.publicacion().meGusta.some((id) => id.toString() === usuario._id.toString());
   });
 
-  constructor(
-    private publicacionesService: PublicacionesService,
-    private authService: AuthService,
-    private modalService: ModalService
-  ) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private modalService: ModalService) {}
 
   toggleLike() {
     const publicacion = this.publicacion();
@@ -74,8 +71,10 @@ export class PublicacionComponent {
 
     if (confirmado) {
       this.publicacionesService.eliminar(this.publicacion()._id).subscribe({
-        error: (error) => {
-          console.error('Error al eliminar publicación:', error);
+        next: () => {
+          // Publicación eliminada exitosamente
+        },
+        error: () => {
           this.modalService.alerta({
             titulo: 'Error',
             mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo.',

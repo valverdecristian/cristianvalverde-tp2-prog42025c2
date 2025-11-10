@@ -37,6 +37,7 @@ export class PublicacionesController {
   @Delete(':id')
   async eliminarPublicacion(@Param('id') id: string, @Req() req: any) {
     const publicacion = await this.publicacionesService.findOne(id);
+
     const userId = req.user?.id;
     const userRole = req.user?.perfil;
 
@@ -44,7 +45,8 @@ export class PublicacionesController {
       throw new UnauthorizedException('Se requiere el ID del usuario');
     }
 
-    const esAutor = publicacion.autor.toString() === userId;
+    const autorId = (publicacion.autor as any)._id.toString();
+    const esAutor = autorId === userId;
     const esAdmin = userRole === 'administrador';
 
     if (!esAutor && !esAdmin) {

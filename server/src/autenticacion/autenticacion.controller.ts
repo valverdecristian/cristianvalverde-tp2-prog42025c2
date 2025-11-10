@@ -1,5 +1,4 @@
-import { Controller, Post, Body, UseInterceptors, UploadedFile, HttpCode,
-  HttpStatus, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, UseInterceptors, UploadedFile, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
