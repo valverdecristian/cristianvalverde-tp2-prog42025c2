@@ -1,0 +1,85 @@
+<div class="comentarios-contenedor">
+  <div class="agregar-comentario">
+    <div class="user-avatar-small">
+      @if (usuario()?.imagen) {
+      <img [src]="getImagenUrl(usuario()!.imagen)" [alt]="usuario()!.username" />
+      } @else {
+      <div class="avatar-placeholder-small">
+        {{ (usuario()?.username || '?').charAt(0).toUpperCase() }}
+      </div>
+      }
+    </div>
+
+    <div class="input-comentario-container">
+      <textarea
+        [(ngModel)]="nuevoComentario"
+        placeholder="Escribe un comentario..."
+        class="input-comentario"
+        rows="2"
+        maxlength="300"
+        (keydown.enter)="onEnterPress($any($event))"
+      ></textarea>
+
+      <div class="comentario-actions">
+        <span class="contador-caracteres">{{ nuevoComentario().length }}/300</span>
+        <button class="btn-enviar-comentario" [disabled]="!nuevoComentario().trim() || enviando()" (click)="agregarComentario()">
+          @if (enviando()) {
+          <span>Enviando...</span>
+          } @else {
+          <i class="bi bi-send-fill"></i>
+          <span>Comentar</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (cargando()) {
+  <div class="cargando-comentarios">
+    <p>Cargando comentarios...</p>
+  </div>
+  } @else if (comentarios().length === 0) {
+  <div class="sin-comentarios">
+    <i class="bi bi-chat-left-text"></i>
+    <p>Aún no hay comentarios...</p>
+  </div>
+  } @else {
+  <div class="lista-comentarios">
+    @for (comentario of comentarios(); track comentario._id) {
+    <div class="comentario-item">
+      <div class="comentario-header">
+        <div class="autor-comentario">
+          @if (comentario.autor.imagen) {
+          <img [src]="getImagenUrl(comentario.autor.imagen)" [alt]="comentario.autor.username" class="avatar-comentario" />
+          } @else {
+          <div class="avatar-placeholder-comentario">
+            {{ comentario.autor.username.charAt(0).toUpperCase() }}
+          </div>
+          }
+
+          <div class="info-autor">
+            <strong>{{ comentario.autor.username }}</strong>
+            @if (comentario.autor.nombre && comentario.autor.apellido) {
+            <span class="nombre-completo-comentario">
+              {{ comentario.autor.nombre }} {{ comentario.autor.apellido }}
+            </span>
+            }
+            <span class="fecha-comentario">{{ formatearFecha(comentario.createdAt) }}</span>
+          </div>
+        </div>
+
+        @if (esAutorDelComentario(comentario)) {
+        <button class="btn-eliminar-comentario" (click)="eliminarComentario(comentario._id)" title="Eliminar comentario">
+          <i class="bi bi-trash"></i>
+        </button>
+        }
+      </div>
+
+      <div class="comentario-texto">
+        <p>{{ comentario.texto }}</p>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</div>

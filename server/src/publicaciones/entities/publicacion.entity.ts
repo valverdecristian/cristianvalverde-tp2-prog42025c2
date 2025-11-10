@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import * as mongoose from 'mongoose';
 import { Usuario } from 'src/usuarios/entities/usuario.entity';
+import { Comentario } from 'src/comentarios/entities/comentario.entity';
 
 export type PublicacionDocument = mongoose.HydratedDocument<Publicacion>;
 
@@ -27,9 +28,11 @@ export class Publicacion {
   @Prop({ default: 'activo' })
   estado: 'activo' | 'eliminado';
 
-  // resolver en sprint #3
-  @Prop([{ type: mongoose.Schema.Types.ObjectId, ref: 'Comentario' }])
-  comentarios: any[];
+  @Prop([{ type: mongoose.Schema.Types.ObjectId, ref: Comentario.name }])
+  comentarios: Comentario[];
+
+  @Prop({ default: 0 })
+  comentariosCount: number;
 }
 
 export const PublicacionSchema = SchemaFactory.createForClass(Publicacion);

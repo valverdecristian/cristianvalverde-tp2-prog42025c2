@@ -111,9 +111,17 @@
   align-items: center;
   padding-top: 1rem;
   border-top: 1px solid #414141;
+  margin-bottom: 1rem;
 }
 
-.btn-like {
+.acciones-publicacion {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.btn-like,
+.btn-comentarios {
   background: transparent;
   border: 1px solid #414141;
   color: #717171;
@@ -124,9 +132,11 @@
   align-items: center;
   gap: 0.5rem;
   transition: all 0.3s ease;
+  font-weight: 600;
 }
 
-.btn-like:hover {
+.btn-like:hover,
+.btn-comentarios:hover {
   border-color: #e81cff;
   color: #e81cff;
 }
@@ -137,11 +147,19 @@
   background: rgba(232, 28, 255, 0.1);
 }
 
-.btn-like i {
+.btn-comentarios.active {
+  border-color: #40c9ff;
+  color: #40c9ff;
+  background: rgba(64, 201, 255, 0.1);
+}
+
+.btn-like i,
+.btn-comentarios i {
   font-size: 1.25rem;
 }
 
-.btn-like span {
+.btn-like span,
+.btn-comentarios span {
   font-weight: 600;
 }
 

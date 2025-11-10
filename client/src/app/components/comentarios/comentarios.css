@@ -1,0 +1,292 @@
+.comentarios-contenedor {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.agregar-comentario {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.user-avatar-small {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.user-avatar-small img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e81cff;
+}
+
+.avatar-placeholder-small {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e81cff, #40c9ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1rem;
+  color: white;
+}
+
+.input-comentario-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-comentario {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: white;
+  font-size: 0.95rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 60px;
+  transition: all 0.3s ease;
+}
+
+.input-comentario:focus {
+  outline: none;
+  border-color: #e81cff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.input-comentario::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.comentario-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contador-caracteres {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-enviar-comentario {
+  background: linear-gradient(145deg, #e81cff, #40c9ff);
+  border: none;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-enviar-comentario:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(232, 28, 255, 0.4);
+}
+
+.btn-enviar-comentario:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cargando-comentarios,
+.sin-comentarios {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.sin-comentarios {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sin-comentarios i {
+  font-size: 2rem;
+  color: #40c9ff;
+  opacity: 0.5;
+}
+
+.lista-comentarios {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+.lista-comentarios::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lista-comentarios::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.lista-comentarios::-webkit-scrollbar-thumb {
+  background: rgba(232, 28, 255, 0.5);
+  border-radius: 3px;
+}
+
+.lista-comentarios::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 28, 255, 0.7);
+}
+
+.comentario-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.3s ease;
+}
+
+.comentario-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.comentario-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.autor-comentario {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar-comentario {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #40c9ff;
+}
+
+.avatar-placeholder-comentario {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #40c9ff, #e81cff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: white;
+}
+
+.info-autor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.info-autor strong {
+  color: #40c9ff;
+  font-size: 0.95rem;
+}
+
+.nombre-completo-comentario {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.85rem;
+}
+
+.fecha-comentario {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.8rem;
+}
+
+.btn-eliminar-comentario {
+  background: transparent;
+  border: 1px solid rgba(255, 68, 68, 0.5);
+  color: #ff4444;
+  padding: 0.4rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.btn-eliminar-comentario:hover {
+  background: #ff4444;
+  border-color: #ff4444;
+  color: white;
+}
+
+.btn-eliminar-comentario i {
+  font-size: 1rem;
+}
+
+.comentario-texto {
+  padding-left: 2.5rem;
+}
+
+.comentario-texto p {
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+  margin: 0;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 768px) {
+  .agregar-comentario {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .user-avatar-small {
+    display: none;
+  }
+
+  .comentario-texto {
+    padding-left: 0;
+  }
+
+  .lista-comentarios {
+    max-height: 400px;
+  }
+}

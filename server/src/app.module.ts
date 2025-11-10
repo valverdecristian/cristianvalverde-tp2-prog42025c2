@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { AutenticacionModule } from './autenticacion/autenticacion.module';
 import { PublicacionesModule } from './publicaciones/publicaciones.module';
+import { ComentariosModule } from './comentarios/comentarios.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 
@@ -20,6 +21,7 @@ import { join } from 'path';
     UsuariosModule,
     AutenticacionModule,
     PublicacionesModule,
+    ComentariosModule
   ],
   controllers: [AppController],
   providers: [AppService],

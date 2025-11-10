@@ -8,7 +8,7 @@
         {{ publicacion().autor.username.charAt(0).toUpperCase() }}
       </div>
       }
-      
+
       <div class="autor-datos">
         <strong>{{ publicacion().autor.username }}</strong>
         @if (publicacion().autor.nombre && publicacion().autor.apellido) {
@@ -36,13 +36,24 @@
   </div>
 
   <div class="publicacion-footer">
-    <button class="btn-like" [class.liked]="tieneLike()" (click)="toggleLike()">
-      <i class="bi" [class.bi-heart]="!tieneLike()" [class.bi-heart-fill]="tieneLike()"></i>
-      <span>{{ publicacion().meGustaCount }}</span>
-    </button>
+    <div class="acciones-publicacion">
+      <button class="btn-like" [class.liked]="tieneLike()" (click)="toggleLike()">
+        <i class="bi" [class.bi-heart]="!tieneLike()" [class.bi-heart-fill]="tieneLike()"></i>
+        <span>{{ publicacion().meGustaCount }}</span>
+      </button>
+
+      <button class="btn-comentarios" [class.active]="mostrarComentarios()" (click)="toggleComentarios()">
+        <i class="bi bi-chat-dots"></i>
+        <span>{{ cantidadComentarios() }}</span>
+      </button>
+    </div>
 
     <span class="fecha">
       {{ publicacion().createdAt | date : 'dd/MM/yyyy HH:mm' }}
     </span>
   </div>
+
+  @if (mostrarComentarios()) {
+  <app-comentarios [publicacionId]="publicacion()._id" (comentariosActualizados)="actualizarCantidadComentarios($event)"></app-comentarios>
+  }
 </div>

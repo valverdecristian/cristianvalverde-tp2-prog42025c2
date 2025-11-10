@@ -1,19 +1,22 @@
-import { Component, input, computed } from '@angular/core';
+import { Component, input, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Publicacion } from '../../interfaces/publicacion';
 import { environment } from '../../../environments/environment';
 import { PublicacionesService } from '../../services/publicaciones';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
+import { ComentariosComponent } from '../comentarios/comentarios';
 
 @Component({
   selector: 'app-publicacion',
-  imports: [CommonModule],
+  imports: [CommonModule, ComentariosComponent],
   templateUrl: './publicacion.html',
   styleUrl: './publicacion.css',
 })
 export class PublicacionComponent {
   publicacion = input.required<Publicacion>();
+  mostrarComentarios = signal(false);
+  cantidadComentarios = signal(0);
 
   esMiPublicacion = computed(() => {
     const usuario = this.authService.obtenerUsuario();
@@ -88,5 +91,13 @@ export class PublicacionComponent {
     if (!imagenUrl) return '';
     if (imagenUrl.startsWith('http')) return imagenUrl;
     return `${environment.apiUrl.replace('/publicaciones', '')}${imagenUrl}`;
+  }
+
+  toggleComentarios() {
+    this.mostrarComentarios.set(!this.mostrarComentarios());
+  }
+
+  actualizarCantidadComentarios(cantidad: number) {
+    this.cantidadComentarios.set(cantidad);
   }
 }

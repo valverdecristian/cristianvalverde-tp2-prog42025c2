@@ -13,7 +13,8 @@ export interface Publicacion {
   meGusta: string[];
   meGustaCount: number;
   estado: 'activo' | 'eliminado';
-  comentarios?: any[];
+  comentarios?: string[];
+  comentariosCount: number;
   createdAt: string;
   updatedAt: string;
 }
