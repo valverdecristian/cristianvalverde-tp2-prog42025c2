@@ -21,11 +21,19 @@ export class AutenticacionService {
     return bcrypt.compare(password, hashedPassword);
   }
 
-  private generateToken(userId: string, perfil: string): string {
-    const payload = { id: userId, perfil };
+  private generateToken(userId: string, username: string, perfil: string): string {
+    const payload = { id: userId, username, perfil };
     return jwt.sign(payload, this.JWT_SECRET, {
       expiresIn: this.JWT_EXPIRES_IN,
     });
+  }
+
+  verificarToken(token: string): any {
+    try {
+      return jwt.verify(token, this.JWT_SECRET);
+    } catch (error) {
+      throw new UnauthorizedException('Token inválido o expirado');
+    }
   }
 
   async registro(registroDto: CreateUsuarioDto, imagenUrl?: string) {
@@ -48,7 +56,9 @@ export class AutenticacionService {
 
     const { password, ...usuarioSinPassword } = (usuarioCreado as UsuarioDocument).toObject();
 
-    return usuarioSinPassword;
+    const token = this.generateToken(usuarioSinPassword._id.toString(), usuarioSinPassword.username, usuarioSinPassword.perfil);
+
+    return { token, usuario: usuarioSinPassword };
   }
 
   async login(identifier: string, passwordIngresada: string) {
@@ -65,8 +75,35 @@ export class AutenticacionService {
 
     const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
 
-    const token = this.generateToken(usuarioSinPassword._id.toString(), usuarioSinPassword.perfil);
+    const token = this.generateToken(usuarioSinPassword._id.toString(), usuarioSinPassword.username, usuarioSinPassword.perfil,);
 
     return { token, usuario: usuarioSinPassword };
+  }
+
+  async autorizar(token: string) {
+    const payload = this.verificarToken(token);
+    const usuario = await this.usuariosService.findOne(payload.id);
+
+    if (!usuario) {
+      throw new UnauthorizedException('Usuario no encontrado');
+    }
+
+    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
+    return usuarioSinPassword;
+  }
+
+  async refrescar(token: string) {
+    const payload = this.verificarToken(token);
+    const usuario = await this.usuariosService.findOne(payload.id);
+
+    if (!usuario) {
+      throw new UnauthorizedException('Usuario no encontrado');
+    }
+
+    const nuevoToken = this.generateToken(payload.id, payload.username, payload.perfil);
+
+    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
+
+    return { token: nuevoToken, usuario: usuarioSinPassword };
   }
 }

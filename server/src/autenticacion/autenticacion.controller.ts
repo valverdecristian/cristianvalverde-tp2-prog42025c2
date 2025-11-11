@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseInterceptors, UploadedFile, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
+import { Controller, Post, Body, UseInterceptors, UploadedFile, HttpCode, HttpStatus, BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
@@ -32,15 +32,14 @@ export class AutenticacionController {
       },
     }),
   )
-  async registro(
-    @Body() registroDto: CreateUsuarioDto, @UploadedFile() file?: Express.Multer.File) {
+  async registro(@Body() registroDto: CreateUsuarioDto, @UploadedFile() file?: Express.Multer.File) {
     const imagenUrl = file ? `/uploads/avatars/${file.filename}` : undefined;
     const nuevoUsuario = await this.autenticacionService.registro(registroDto, imagenUrl);
 
     return {
       statusCode: HttpStatus.CREATED,
       message: 'Usuario registrado correctamente',
-      data: nuevoUsuario
+      data: nuevoUsuario,
     };
   }
 
@@ -54,5 +53,45 @@ export class AutenticacionController {
       message: 'Inicio de sesión exitoso',
       data: usuarioLogueado
     };
+  }
+
+  @Post('autorizar')
+  @HttpCode(HttpStatus.OK)
+  async autorizar(@Body('token') token: string) {
+    if (!token) {
+      throw new BadRequestException('Token no proporcionado');
+    }
+
+    try {
+      const usuario = await this.autenticacionService.autorizar(token);
+
+      return {
+        statusCode: HttpStatus.OK,
+        message: 'Token válido',
+        data: usuario
+      };
+    } catch (error) {
+      throw new UnauthorizedException('Token inválido o expirado');
+    }
+  }
+
+  @Post('refrescar')
+  @HttpCode(HttpStatus.OK)
+  async refrescar(@Body('token') token: string) {
+    if (!token) {
+      throw new BadRequestException('Token no proporcionado');
+    }
+
+    try {
+      const resultado = await this.autenticacionService.refrescar(token);
+
+      return {
+        statusCode: HttpStatus.OK,
+        message: 'Token refrescado exitosamente',
+        data: resultado
+      };
+    } catch (error) {
+      throw new UnauthorizedException('Token inválido o expirado');
+    }
   }
 }
