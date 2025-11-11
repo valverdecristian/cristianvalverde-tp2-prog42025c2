@@ -4,11 +4,10 @@ export interface Comentario {
   autor: {
     _id: string;
     username: string;
-    nombre?: string;
-    apellido?: string;
     imagen?: string;
   };
   publicacion: string;
+  modificado: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -17,4 +16,7 @@ export interface ComentarioResponse {
   statusCode: number;
   message?: string;
   data?: Comentario | Comentario[];
+  total?: number;
+  limit?: number;
+  offset?: number;
 }

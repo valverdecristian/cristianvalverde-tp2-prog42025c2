@@ -14,6 +14,9 @@ export class Comentario {
 
   @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Publicacion', required: true })
   publicacion: string;
+
+  @Prop({ default: false })
+  modificado: boolean;
 }
 
 export const ComentarioSchema = SchemaFactory.createForClass(Comentario);

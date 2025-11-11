@@ -23,7 +23,7 @@ export class PublicacionesService {
   }
 
   listar(
-    limit: number = 10,
+    limit: number = 5,
     offset: number = 0,
     sortBy: 'fecha' | 'meGusta' = 'fecha',
     userId?: string

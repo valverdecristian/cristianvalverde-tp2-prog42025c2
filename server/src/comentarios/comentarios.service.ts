@@ -1,15 +1,31 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Comentario, ComentarioDocument } from './entities/comentario.entity';
 import { CreateComentarioDto } from './dto/create-comentario.dto';
+import { UpdateComentarioDto } from './dto/update-comentario.dto';
 
 @Injectable()
 export class ComentariosService {
-  constructor(@InjectModel(Comentario.name) private comentarioModel: Model<ComentarioDocument>) {}
+  constructor(
+    @InjectModel(Comentario.name)
+    private comentarioModel: Model<ComentarioDocument>,
+  ) {}
 
-  async crear(createDto: CreateComentarioDto, autorId: string, publicacionId: string): Promise<Comentario> {
-    const nuevoComentario = new this.comentarioModel({ texto: createDto.texto, autor: autorId, publicacion: publicacionId });
+  async crear(
+    createDto: CreateComentarioDto,
+    autorId: string,
+    publicacionId: string,
+  ): Promise<Comentario> {
+    const nuevoComentario = new this.comentarioModel({
+      texto: createDto.texto,
+      autor: autorId,
+      publicacion: publicacionId,
+    });
 
     const comentarioGuardado = await nuevoComentario.save();
 
@@ -25,12 +41,24 @@ export class ComentariosService {
     return comentarioPopulado;
   }
 
-  async listarPorPublicacion(publicacionId: string): Promise<Comentario[]> {
-    return this.comentarioModel
+  async listarPorPublicacion(
+    publicacionId: string,
+    limit: number = 3,
+    offset: number = 0,
+  ): Promise<{ comentarios: Comentario[]; total: number }> {
+    const comentarios = await this.comentarioModel
       .find({ publicacion: publicacionId })
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1 }) // Los más recientes primero
+      .skip(offset)
+      .limit(limit)
       .populate('autor', 'username nombre apellido imagen')
       .exec();
+
+    const total = await this.comentarioModel
+      .countDocuments({ publicacion: publicacionId })
+      .exec();
+
+    return { comentarios, total };
   }
 
   async findOne(id: string): Promise<Comentario> {
@@ -44,6 +72,40 @@ export class ComentariosService {
     }
 
     return comentario;
+  }
+
+  async actualizar(
+    id: string,
+    updateDto: UpdateComentarioDto,
+    userId: string,
+  ): Promise<Comentario> {
+    const comentario = await this.comentarioModel.findById(id).exec();
+
+    if (!comentario) {
+      throw new NotFoundException('Comentario no encontrado');
+    }
+
+    if (comentario.autor.toString() !== userId) {
+      throw new UnauthorizedException(
+        'No tienes permiso para modificar este comentario',
+      );
+    }
+
+    comentario.texto = updateDto.texto;
+    comentario.modificado = true;
+
+    const comentarioActualizado = await comentario.save();
+
+    const comentarioPopulado = await this.comentarioModel
+      .findById(comentarioActualizado._id)
+      .populate('autor', 'username nombre apellido imagen')
+      .exec();
+
+    if (!comentarioPopulado) {
+      throw new NotFoundException('Error al actualizar el comentario');
+    }
+
+    return comentarioPopulado;
   }
 
   async eliminar(id: string, userId: string, userRole: string): Promise<void> {

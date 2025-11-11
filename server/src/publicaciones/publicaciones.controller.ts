@@ -1,5 +1,19 @@
-import { Controller, Get, Post, Body, Query, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile,
-  Delete, Param, UnauthorizedException, UseGuards, Req } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Query,
+  ParseIntPipe,
+  DefaultValuePipe,
+  UseInterceptors,
+  UploadedFile,
+  Delete,
+  Param,
+  UnauthorizedException,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
 import { PublicacionesService } from './publicaciones.service';
 import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -25,7 +39,7 @@ export class PublicacionesController {
 
   @Get()
   listarPublicaciones(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
+    @Query('limit', new DefaultValuePipe(5), ParseIntPipe) limit: number,
     @Query('offset', new DefaultValuePipe(0), ParseIntPipe) offset: number,
     @Query('sortBy', new DefaultValuePipe('fecha')) sortBy: 'fecha' | 'meGusta',
     @Query('userId') userId?: string,

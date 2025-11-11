@@ -8,7 +8,7 @@ import { CreateUsuarioDto } from 'src/usuarios/dto/create-usuario.dto';
 @Injectable()
 export class AutenticacionService {
   private readonly JWT_SECRET = process.env.JWT_SECRET || 'mi-clave-secreta-super-segura';
-  private readonly JWT_EXPIRES_IN = '7d';
+  private readonly JWT_EXPIRES_IN = '15m';
 
   constructor(private usuariosService: UsuariosService) {}
 

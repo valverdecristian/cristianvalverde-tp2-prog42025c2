@@ -1,10 +1,11 @@
-import { Component, input, computed, signal } from '@angular/core';
+import { Component, input, computed, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Publicacion } from '../../interfaces/publicacion';
 import { environment } from '../../../environments/environment';
 import { PublicacionesService } from '../../services/publicaciones';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
+import { ComentariosService } from '../../services/comentarios';
 import { ComentariosComponent } from '../comentarios/comentarios';
 
 @Component({
@@ -13,7 +14,7 @@ import { ComentariosComponent } from '../comentarios/comentarios';
   templateUrl: './publicacion.html',
   styleUrl: './publicacion.css',
 })
-export class PublicacionComponent {
+export class PublicacionComponent implements OnInit {
   publicacion = input.required<Publicacion>();
   mostrarComentarios = signal(false);
   cantidadComentarios = signal(0);
@@ -31,7 +32,19 @@ export class PublicacionComponent {
     return this.publicacion().meGusta.some((id) => id.toString() === usuario._id.toString());
   });
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private modalService: ModalService) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private modalService: ModalService, private comentariosService: ComentariosService) {}
+
+  ngOnInit() {
+    // Cargar el conteo de comentarios al inicializar
+    this.comentariosService.contarPorPublicacion(this.publicacion()._id).subscribe({
+      next: (response) => {
+        this.cantidadComentarios.set(response.total || 0);
+      },
+      error: (error) => {
+        console.error('Error al contar comentarios:', error);
+      },
+    });
+  }
 
   toggleLike() {
     const publicacion = this.publicacion();
@@ -78,10 +91,7 @@ export class PublicacionComponent {
           // Publicación eliminada exitosamente
         },
         error: () => {
-          this.modalService.alerta({
-            titulo: 'Error',
-            mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo.',
-          });
+          this.modalService.alerta({ titulo: 'Error', mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo.' });
         },
       });
     }

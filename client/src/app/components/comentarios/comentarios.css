@@ -192,52 +192,17 @@
   gap: 0.75rem;
 }
 
-.avatar-comentario {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #40c9ff;
-}
-
-.avatar-placeholder-comentario {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #40c9ff, #e81cff);
+.acciones-comentario {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  font-size: 0.9rem;
-  color: white;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
-.info-autor {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.info-autor strong {
-  color: #40c9ff;
-  font-size: 0.95rem;
-}
-
-.nombre-completo-comentario {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.85rem;
-}
-
-.fecha-comentario {
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 0.8rem;
-}
-
+.btn-editar-comentario,
 .btn-eliminar-comentario {
   background: transparent;
-  border: 1px solid rgba(255, 68, 68, 0.5);
-  color: #ff4444;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.7);
   padding: 0.4rem;
   border-radius: 6px;
   cursor: pointer;
@@ -250,10 +215,20 @@
   flex-shrink: 0;
 }
 
+.btn-editar-comentario:hover {
+  background: rgba(64, 201, 255, 0.1);
+  border-color: #40c9ff;
+  color: #40c9ff;
+}
+
+.btn-eliminar-comentario {
+  border-color: rgba(255, 68, 68, 0.5);
+  color: #ff4444;
+}
+
 .btn-eliminar-comentario:hover {
-  background: #ff4444;
+  background: rgba(255, 68, 68, 0.1);
   border-color: #ff4444;
-  color: white;
 }
 
 .btn-eliminar-comentario i {
@@ -289,4 +264,176 @@
   .lista-comentarios {
     max-height: 400px;
   }
+}
+
+.badge-modificado {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.75rem;
+  color: #ffffff;
+  background-color: rgba(100, 100, 100, 0.5);
+  border-radius: 4px;
+  font-style: italic;
+}
+
+.avatar-comentario {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #40c9ff;
+}
+
+.avatar-placeholder-comentario {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #40c9ff, #e81cff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: white;
+}
+
+.info-autor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.autor-info-linea {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.info-autor strong {
+  color: white;
+  font-size: 0.95rem;
+}
+
+.fecha-comentario {
+  color: #40c9ff;
+  font-size: 0.8rem;
+}
+
+.editar-comentario {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 0.5rem;
+}
+
+.editar-comentario .user-avatar-small {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+
+.editar-comentario .input-comentario-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-editar-comentario {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: white;
+  font-size: 0.95rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 60px;
+  transition: all 0.3s ease;
+}
+
+.input-editar-comentario:focus {
+  outline: none;
+  border-color: #e81cff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.botones-edicion {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-cancelar-edicion,
+.btn-guardar-edicion {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.btn-cancelar-edicion {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.btn-cancelar-edicion:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.btn-guardar-edicion {
+  background: linear-gradient(145deg, #40c9ff, #e81cff);
+  color: white;
+}
+
+.btn-guardar-edicion:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(64, 201, 255, 0.4);
+}
+
+.btn-cancelar-edicion:disabled,
+.btn-guardar-edicion:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.cargar-mas-container {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0 0.5rem;
+}
+
+.btn-cargar-mas {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(64, 201, 255, 0.5);
+  color: #40c9ff;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-cargar-mas:hover:not(:disabled) {
+  background: rgba(64, 201, 255, 0.1);
+  border-color: #40c9ff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(64, 201, 255, 0.3);
+}
+
+.btn-cargar-mas:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
