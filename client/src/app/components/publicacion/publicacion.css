@@ -91,6 +91,16 @@
   font-size: 1.5rem;
 }
 
+.titulo-clickeable {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.titulo-clickeable:hover {
+  color: #40c9ff;
+  text-decoration: underline;
+}
+
 .publicacion-contenido p {
   color: #d0d0d0;
   line-height: 1.6;
@@ -103,6 +113,16 @@
   object-fit: cover;
   border-radius: 12px;
   margin-top: 1rem;
+}
+
+.publicacion-imagen.clickeable {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.publicacion-imagen.clickeable:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 20px rgba(64, 201, 255, 0.3);
 }
 
 .publicacion-footer {

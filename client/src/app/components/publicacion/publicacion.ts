@@ -1,5 +1,6 @@
 import { Component, input, computed, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { Publicacion } from '../../interfaces/publicacion';
 import { environment } from '../../../environments/environment';
 import { PublicacionesService } from '../../services/publicaciones';
@@ -18,6 +19,7 @@ export class PublicacionComponent implements OnInit {
   publicacion = input.required<Publicacion>();
   mostrarComentarios = signal(false);
   cantidadComentarios = signal(0);
+  mostrarComentariosInicial = input<boolean>(false);
 
   esMiPublicacion = computed(() => {
     const usuario = this.authService.obtenerUsuario();
@@ -32,10 +34,10 @@ export class PublicacionComponent implements OnInit {
     return this.publicacion().meGusta.some((id) => id.toString() === usuario._id.toString());
   });
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private modalService: ModalService, private comentariosService: ComentariosService) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService,
+    private modalService: ModalService, private comentariosService: ComentariosService, private router: Router) {}
 
   ngOnInit() {
-    // Cargar el conteo de comentarios al inicializar
     this.comentariosService.contarPorPublicacion(this.publicacion()._id).subscribe({
       next: (response) => {
         this.cantidadComentarios.set(response.total || 0);
@@ -44,6 +46,10 @@ export class PublicacionComponent implements OnInit {
         console.error('Error al contar comentarios:', error);
       },
     });
+
+    if (this.mostrarComentariosInicial()) {
+      this.mostrarComentarios.set(true);
+    }
   }
 
   toggleLike() {
@@ -109,5 +115,9 @@ export class PublicacionComponent implements OnInit {
 
   actualizarCantidadComentarios(cantidad: number) {
     this.cantidadComentarios.set(cantidad);
+  }
+
+  verDetalle() {
+    this.router.navigate(['/publicaciones', this.publicacion()._id]);
   }
 }

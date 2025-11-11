@@ -1,0 +1,28 @@
+<div class="container">
+
+<div class="publicacion-detalle-container">
+  <div class="header-detalle">
+    <button class="btn-volver" (click)="volver()">
+      <i class="bi bi-arrow-left"></i>
+      <span>Volver</span>
+    </button>
+  </div>
+
+  @if (cargando()) {
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Cargando publicación...</p>
+  </div>
+  } @else if (error()) {
+  <div class="error-container">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p>{{ error() }}</p>
+    <button class="btn-volver-error" (click)="volver()">Volver a publicaciones</button>
+  </div>
+  } @else if (publicacion()) {
+  <div class="publicacion-wrapper">
+    <app-publicacion [publicacion]="publicacion()!" [mostrarComentariosInicial]="mostrarComentarios()"/>
+  </div>
+  }
+</div>
+</div>

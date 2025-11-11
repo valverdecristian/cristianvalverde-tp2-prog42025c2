@@ -27,11 +27,11 @@
   </div>
 
   <div class="publicacion-contenido">
-    <h3>{{ publicacion().titulo }}</h3>
+    <h3 class="titulo-clickeable" (click)="verDetalle()">{{ publicacion().titulo }}</h3>
     <p>{{ publicacion().descripcion }}</p>
 
     @if (publicacion().imagenUrl) {
-    <img [src]="getImagenUrl(publicacion().imagenUrl)" [alt]="publicacion().titulo" class="publicacion-imagen"/>
+    <img [src]="getImagenUrl(publicacion().imagenUrl)" [alt]="publicacion().titulo" class="publicacion-imagen clickeable" (click)="verDetalle()"/>
     }
   </div>
 

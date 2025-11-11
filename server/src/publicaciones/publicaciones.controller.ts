@@ -1,19 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Query,
-  ParseIntPipe,
-  DefaultValuePipe,
-  UseInterceptors,
-  UploadedFile,
-  Delete,
-  Param,
-  UnauthorizedException,
-  UseGuards,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, ParseIntPipe, DefaultValuePipe, UseInterceptors, UploadedFile, Delete, Param, UnauthorizedException, UseGuards, Req } from '@nestjs/common';
 import { PublicacionesService } from './publicaciones.service';
 import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -45,6 +30,11 @@ export class PublicacionesController {
     @Query('userId') userId?: string,
   ) {
     return this.publicacionesService.findAll(limit, offset, sortBy, userId);
+  }
+
+  @Get(':id')
+  obtenerPublicacion(@Param('id') id: string) {
+    return this.publicacionesService.findOne(id);
   }
 
   @UseGuards(JwtGuard)
