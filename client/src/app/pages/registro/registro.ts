@@ -1,6 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Auth } from '../../services/auth';
+import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
@@ -17,7 +18,7 @@ export class Registro implements OnInit {
   mostrarPassword = signal(false);
   cargando: boolean = false;
 
-  constructor(private fb: FormBuilder, private authService: Auth, private router: Router) {}
+  constructor(private fb: FormBuilder, private authService: Auth, private authStateService: AuthService, private router: Router) {}
 
   ngOnInit(): void {
     this.registroForm = this.fb.group(
@@ -50,12 +51,12 @@ export class Registro implements OnInit {
 
   onSubmit() {
     if (this.registroForm.invalid) {
-      this.mensajeError = 'Por favor completá todos los campos correctamente.';
+      this.mensajeError = 'Por favor completá todos los campos correctamente';
       return;
     }
 
     if (this.registroForm.value.password !== this.registroForm.value.repetirPassword) {
-      this.mensajeError = 'Las contraseñas no coinciden.';
+      this.mensajeError = 'Las contraseñas no coinciden';
       return;
     }
 
@@ -68,11 +69,35 @@ export class Registro implements OnInit {
 
     this.authService.registro(formData).subscribe({
       next: (res: any) => {
+        console.log('Respuesta del registro:', res);
+
+        if (!res.data) {
+          this.mensajeError = 'No se recibieron los datos del usuario';
+          return;
+        }
+
+        // Guardar el token
+        if (res.data.token) {
+          this.authStateService.setToken(res.data.token);
+          console.log('Token guardado después del registro:', res.data.token);
+        } else {
+          console.warn('No se recibió token en el registro. Data:', res.data);
+        }
+
+        // Guardar el usuario
+        const usuario = res.data.usuario || res.data;
+        if (usuario && usuario._id) {
+          this.authStateService.setUsuario(usuario);
+          console.log('Usuario guardado después del registro:', usuario);
+        }
+
         this.mensajeExito = res.message || 'Registro exitoso';
-        setTimeout(() => this.router.navigate(['/login']), 1000);
+
+        setTimeout(() => this.router.navigate(['/mi-perfil']), 500);
       },
       error: (err) => {
         this.mensajeError = err.error?.message || 'Error al registrar usuario';
+        console.error('Error en registro:', err);
       },
     });
   }
