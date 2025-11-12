@@ -1,9 +1,64 @@
 <div class="d-flex justify-content-center align-items-start vh-100">
+  <!-- Loading Screen -->
+  @if (mostrarLoading) {
+  <div class="loading-overlay">
+    <div class="loading-container">
+      <div class="box-of-star1">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star2">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star3">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star4">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div data-js="astro" class="astronaut">
+        <div class="head"></div>
+        <div class="arm arm-left"></div>
+        <div class="arm arm-right"></div>
+        <div class="body">
+          <div class="panel"></div>
+        </div>
+        <div class="leg leg-left"></div>
+        <div class="leg leg-right"></div>
+        <div class="schoolbag"></div>
+      </div>
+      <p class="loading-text">{{ mensajeExito }}</p>
+    </div>
+  </div>
+  }
+
   <div class="form-container">
     <h2>Crear cuenta</h2>
 
     <form class="form" [formGroup]="registroForm" (ngSubmit)="onSubmit()">
-
       <div class="d-flex gap-3">
         <div class="form-group w-50">
           <label for="nombre">Nombre</label>
@@ -41,10 +96,11 @@
       <div class="d-flex gap-3">
         <div class="form-group w-50" style="position: relative">
           <label for="password">Contraseña</label>
-          <input id="password" formControlName="password" [type]="mostrarPassword() ? 'text' : 'password'"
-            placeholder="Mínimo 8 caracteres, una mayúscula y un número"/>
+          <input id="password" formControlName="password" [type]="mostrarPassword() ? 'text' : 'password'" placeholder="Mínimo 8 caracteres, una mayúscula y un número"/>
           @if (registroForm.get('password')?.invalid && registroForm.get('password')?.touched) {
-          <p class="text-warning">La contraseña debe tener al menos 8 caracteres, una mayúscula y un número</p>
+          <p class="text-warning">
+            La contraseña debe tener al menos 8 caracteres, una mayúscula y un número
+          </p>
           }
         </div>
         <div class="form-group w-50">
@@ -78,7 +134,9 @@
         <input id="imagen" type="file" (change)="onFileChange($event)" />
       </div>
 
-      <button type="submit" class="btn btn-primary w-100" [disabled]="registroForm.invalid">Registrarse</button>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="registroForm.invalid">
+        Registrarse
+      </button>
 
       @if (mensajeExito) {
       <p class="text-success mt-3">{{ mensajeExito }}</p>

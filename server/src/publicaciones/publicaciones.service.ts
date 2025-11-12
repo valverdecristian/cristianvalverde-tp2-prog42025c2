@@ -55,10 +55,7 @@ export class PublicacionesService {
 
   async findByUsuario(usuarioId: string, limit: number = 3) {
     return this.publicacionModel
-      .find({
-        autor: usuarioId,
-        estado: 'activo',
-      })
+      .find({ autor: usuarioId, estado: 'activo' })
       .sort({ createdAt: -1 })
       .limit(limit)
       .populate('autor', 'username imagen nombre apellido')
@@ -83,9 +80,7 @@ export class PublicacionesService {
       throw new NotFoundException('Publicación no encontrada');
     }
 
-    const yaTieneLike = publicacion.meGusta.some(
-      (id) => id.toString() === userId.toString(),
-    );
+    const yaTieneLike = publicacion.meGusta.some((id) => id.toString() === userId.toString());
 
     if (yaTieneLike) {
       return publicacion;

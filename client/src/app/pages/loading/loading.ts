@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { AuthService } from '../../services/auth.service';
+import { SessionTimerService } from '../../services/session-timer.service';
 
 @Component({
   selector: 'app-loading',
@@ -10,7 +11,7 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './loading.css',
 })
 export class Loading implements OnInit {
-  constructor(private authService: Auth, private authStateService: AuthService, private router: Router) {}
+  constructor(private authService: Auth, private authStateService: AuthService, private router: Router, private sessionTimer: SessionTimerService) {}
 
   ngOnInit(): void {
     this.validarToken();
@@ -34,6 +35,9 @@ export class Loading implements OnInit {
         if (response.data) {
           this.authStateService.setUsuario(response.data);
         }
+
+        this.sessionTimer.iniciarContador();
+        console.log('Contador de sesión iniciado');
 
         setTimeout(() => {
           this.router.navigate(['/publicaciones']);

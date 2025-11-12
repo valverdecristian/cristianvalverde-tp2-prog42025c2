@@ -1,17 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-  UseGuards,
-  Req,
-  HttpStatus,
-  HttpCode,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req, HttpStatus, HttpCode } from '@nestjs/common';
 import { ComentariosService } from './comentarios.service';
 import { CreateComentarioDto } from './dto/create-comentario.dto';
 import { UpdateComentarioDto } from './dto/update-comentario.dto';
@@ -24,39 +11,23 @@ export class ComentariosController {
   @UseGuards(JwtGuard)
   @Post('publicaciones/:publicacionId')
   @HttpCode(HttpStatus.CREATED)
-  async crear(
-    @Param('publicacionId') publicacionId: string,
-    @Body() createDto: CreateComentarioDto,
-    @Req() req: any,
-  ) {
+  async crear(@Param('publicacionId') publicacionId: string, @Body() createDto: CreateComentarioDto, @Req() req: any) {
     const userId = req.user?.id;
-    const comentario = await this.comentariosService.crear(
-      createDto,
-      userId,
-      publicacionId,
-    );
+    const comentario = await this.comentariosService.crear(createDto, userId, publicacionId);
 
     return {
       statusCode: HttpStatus.CREATED,
       message: 'Comentario creado exitosamente',
-      data: comentario,
+      data: comentario
     };
   }
 
   @Get('publicaciones/:publicacionId')
-  async listarPorPublicacion(
-    @Param('publicacionId') publicacionId: string,
-    @Query('limit') limit?: string,
-    @Query('offset') offset?: string,
-  ) {
+  async listarPorPublicacion(@Param('publicacionId') publicacionId: string, @Query('limit') limit?: string, @Query('offset') offset?: string) {
     const limitNum = limit ? parseInt(limit, 10) : 3;
     const offsetNum = offset ? parseInt(offset, 10) : 0;
 
-    const resultado = await this.comentariosService.listarPorPublicacion(
-      publicacionId,
-      limitNum,
-      offsetNum,
-    );
+    const resultado = await this.comentariosService.listarPorPublicacion(publicacionId, limitNum, offsetNum);
 
     return {
       statusCode: HttpStatus.OK,
@@ -70,17 +41,9 @@ export class ComentariosController {
   @UseGuards(JwtGuard)
   @Put(':id')
   @HttpCode(HttpStatus.OK)
-  async actualizar(
-    @Param('id') id: string,
-    @Body() updateDto: UpdateComentarioDto,
-    @Req() req: any,
-  ) {
+  async actualizar(@Param('id') id: string, @Body() updateDto: UpdateComentarioDto, @Req() req: any) {
     const userId = req.user?.id;
-    const comentarioActualizado = await this.comentariosService.actualizar(
-      id,
-      updateDto,
-      userId,
-    );
+    const comentarioActualizado = await this.comentariosService.actualizar(id, updateDto, userId);
 
     return {
       statusCode: HttpStatus.OK,

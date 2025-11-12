@@ -1,9 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Auth } from '../../services/auth';
 import { AuthService } from '../../services/auth.service';
+import { SessionTimerService } from '../../services/session-timer.service';
 
 @Component({
   selector: 'app-login',
@@ -18,12 +19,7 @@ export class Login {
   cargando: boolean = false;
   mostrarPassword = signal(false);
 
-  constructor(
-    private fb: FormBuilder,
-    private authService: Auth,
-    private authStateService: AuthService,
-    private router: Router
-  ) {}
+  constructor(private fb: FormBuilder, private authService: Auth, private authStateService: AuthService, private router: Router, private sessionTimer: SessionTimerService) {}
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
@@ -46,11 +42,6 @@ export class Login {
     this.mensajeError = '';
     this.authService.login(this.loginForm.value).subscribe({
       next: (res: any) => {
-        console.log('Respuesta del login:', res); // Debug
-        console.log('res.data:', res.data); // Debug
-        console.log('res.data.token:', res.data?.token); // Debug
-        console.log('res.data.usuario:', res.data?.usuario); // Debug
-
         if (!res.data) {
           this.mensajeError = 'No se recibieron los datos del usuario';
           this.cargando = false;
@@ -60,22 +51,24 @@ export class Login {
         // Guardar el token
         if (res.data.token) {
           this.authStateService.setToken(res.data.token);
-          console.log('✅ Token guardado:', res.data.token); // Debug
-          console.log('✅ Token verificado en localStorage:', localStorage.getItem('token')); // Debug
+          console.log('Token guardado:', res.data.token); // Debug
+          console.log('Token verificado en localStorage:', localStorage.getItem('token')); // Debug
         } else {
-          console.warn('⚠️ No se recibió token en la respuesta. Data:', res.data);
+          console.warn('No se recibió token en la respuesta. Data:', res.data);
         }
 
         // Guardar el usuario
         const usuario = res.data.usuario || res.data;
         if (usuario && usuario._id) {
           this.authStateService.setUsuario(usuario);
-          console.log('✅ Usuario guardado:', usuario); // Debug
+          console.log('Usuario guardado:', usuario); // Debug
 
           this.mensajeExito = res.message || 'Inicio de sesión exitoso';
           this.cargando = false;
 
-          // Navegar al perfil
+          this.sessionTimer.iniciarContador();
+          console.log('Contador de sesión iniciado');
+
           this.router.navigate(['/mi-perfil']);
         } else {
           this.mensajeError = 'No se recibió la información del usuario';

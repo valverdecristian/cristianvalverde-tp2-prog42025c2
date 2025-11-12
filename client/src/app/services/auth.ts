@@ -21,4 +21,8 @@ export class Auth {
   autorizar(token: string) {
     return this.http.post<AuthResponse>(`${environment.apiUrl}/autenticacion/autorizar`, { token });
   }
+
+  refrescar(token: string) {
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/autenticacion/refrescar`, { token });
+  }
 }

@@ -17,8 +17,14 @@ export class Registro implements OnInit {
   mensajeExito: string = '';
   mostrarPassword = signal(false);
   cargando: boolean = false;
+  mostrarLoading: boolean = false;
 
-  constructor(private fb: FormBuilder, private authService: Auth, private authStateService: AuthService, private router: Router) {}
+  constructor(
+    private fb: FormBuilder,
+    private authService: Auth,
+    private authStateService: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.registroForm = this.fb.group(
@@ -71,33 +77,18 @@ export class Registro implements OnInit {
       next: (res: any) => {
         console.log('Respuesta del registro:', res);
 
-        if (!res.data) {
-          this.mensajeError = 'No se recibieron los datos del usuario';
-          return;
-        }
+        this.mensajeExito = res.message || 'Registro exitoso. Redirigiendo al login...';
 
-        // Guardar el token
-        if (res.data.token) {
-          this.authStateService.setToken(res.data.token);
-          console.log('Token guardado después del registro:', res.data.token);
-        } else {
-          console.warn('No se recibió token en el registro. Data:', res.data);
-        }
+        // Mostrar el loading
+        this.mostrarLoading = true;
 
-        // Guardar el usuario
-        const usuario = res.data.usuario || res.data;
-        if (usuario && usuario._id) {
-          this.authStateService.setUsuario(usuario);
-          console.log('Usuario guardado después del registro:', usuario);
-        }
-
-        this.mensajeExito = res.message || 'Registro exitoso';
-
-        setTimeout(() => this.router.navigate(['/mi-perfil']), 500);
+        // Redirigir al login para que inicie sesión
+        setTimeout(() => this.router.navigate(['/login']), 2000);
       },
       error: (err) => {
         this.mensajeError = err.error?.message || 'Error al registrar usuario';
         console.error('Error en registro:', err);
+        this.cargando = false;
       },
     });
   }

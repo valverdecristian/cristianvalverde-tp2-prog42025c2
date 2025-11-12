@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Comentario, ComentarioDocument } from './entities/comentario.entity';
@@ -11,21 +7,10 @@ import { UpdateComentarioDto } from './dto/update-comentario.dto';
 
 @Injectable()
 export class ComentariosService {
-  constructor(
-    @InjectModel(Comentario.name)
-    private comentarioModel: Model<ComentarioDocument>,
-  ) {}
+  constructor(@InjectModel(Comentario.name) private comentarioModel: Model<ComentarioDocument>) {}
 
-  async crear(
-    createDto: CreateComentarioDto,
-    autorId: string,
-    publicacionId: string,
-  ): Promise<Comentario> {
-    const nuevoComentario = new this.comentarioModel({
-      texto: createDto.texto,
-      autor: autorId,
-      publicacion: publicacionId,
-    });
+  async crear(createDto: CreateComentarioDto, autorId: string, publicacionId: string): Promise<Comentario> {
+    const nuevoComentario = new this.comentarioModel({ texto: createDto.texto, autor: autorId, publicacion: publicacionId });
 
     const comentarioGuardado = await nuevoComentario.save();
 
@@ -41,11 +26,7 @@ export class ComentariosService {
     return comentarioPopulado;
   }
 
-  async listarPorPublicacion(
-    publicacionId: string,
-    limit: number = 3,
-    offset: number = 0,
-  ): Promise<{ comentarios: Comentario[]; total: number }> {
+  async listarPorPublicacion(publicacionId: string, limit: number = 3, offset: number = 0): Promise<{ comentarios: Comentario[]; total: number }> {
     const comentarios = await this.comentarioModel
       .find({ publicacion: publicacionId })
       .sort({ createdAt: -1 }) // Los más recientes primero
@@ -74,11 +55,7 @@ export class ComentariosService {
     return comentario;
   }
 
-  async actualizar(
-    id: string,
-    updateDto: UpdateComentarioDto,
-    userId: string,
-  ): Promise<Comentario> {
+  async actualizar(id: string, updateDto: UpdateComentarioDto, userId: string): Promise<Comentario> {
     const comentario = await this.comentarioModel.findById(id).exec();
 
     if (!comentario) {
