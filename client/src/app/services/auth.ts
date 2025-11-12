@@ -5,10 +5,10 @@ import { AuthResponse } from '../interfaces/auth-response';
 import { LoginResponse } from '../interfaces/login-response';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class Auth {
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   login(data: { identifier: string; password: string }) {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/autenticacion/login`, data);
@@ -16,5 +16,9 @@ export class Auth {
 
   registro(formData: FormData) {
     return this.http.post<AuthResponse>(`${environment.apiUrl}/autenticacion/registro`, formData);
+  }
+
+  autorizar(token: string) {
+    return this.http.post<AuthResponse>(`${environment.apiUrl}/autenticacion/autorizar`, { token });
   }
 }
