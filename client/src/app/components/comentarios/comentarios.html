@@ -60,7 +60,7 @@
           <div class="info-autor">
             <div class="autor-info-linea">
               <strong>{{ comentario.autor.username }}</strong>
-              <span class="fecha-comentario">{{ formatearFecha(comentario.createdAt) }}</span>
+              <span class="fecha-comentario">{{ comentario.createdAt | tiempoRelativo }}</span>
             </div>
           </div>
         </div>
@@ -92,7 +92,9 @@
         <div class="input-comentario-container">
           <textarea [(ngModel)]="textoEditando" class="input-editar-comentario" rows="2" maxlength="300"></textarea>
           <div class="comentario-actions">
-            <span class="contador-caracteres">{{ textoEditando().length }}/{{ MAX_CARACTERES }}</span>
+            <span class="contador-caracteres"
+              >{{ textoEditando().length }}/{{ MAX_CARACTERES }}</span
+            >
             <div class="botones-edicion">
               <button class="btn-cancelar-edicion" (click)="cancelarEdicion()" [disabled]="enviando()">
                 Cancelar
@@ -110,7 +112,7 @@
       </div>
       } @else {
       <div class="comentario-texto">
-        <p>{{ comentario.texto }}</p>
+        <p [innerHTML]="comentario.texto | resaltarMenciones"></p>
         @if (comentario.modificado) {
         <span class="badge-modificado">editado</span>
         }

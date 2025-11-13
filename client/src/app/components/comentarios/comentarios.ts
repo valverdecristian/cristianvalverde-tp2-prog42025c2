@@ -6,10 +6,12 @@ import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
 import { Comentario } from '../../interfaces/comentario';
 import { environment } from '../../../environments/environment';
+import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo.pipe';
+import { ResaltarMencionesPipe } from '../../pipes/resaltar-menciones.pipe';
 
 @Component({
   selector: 'app-comentarios',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TiempoRelativoPipe, ResaltarMencionesPipe],
   templateUrl: './comentarios.html',
   styleUrl: './comentarios.css',
 })

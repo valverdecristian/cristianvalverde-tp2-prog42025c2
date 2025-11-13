@@ -28,9 +28,12 @@
 
   <div class="publicacion-contenido">
     <h3 class="titulo-clickeable" (click)="verDetalle()">{{ publicacion().titulo }}</h3>
-    <p>{{ publicacion().descripcion }}</p>
 
-    @if (publicacion().imagenUrl) {
+    @if (mostrarComentariosInicial()) {
+    <p>{{ publicacion().descripcion }}</p>
+    } @else {
+    <p>{{ publicacion().descripcion | truncarTexto : 200 }}</p>
+    } @if (publicacion().imagenUrl) {
     <img [src]="getImagenUrl(publicacion().imagenUrl)" [alt]="publicacion().titulo" class="publicacion-imagen clickeable" (click)="verDetalle()"/>
     }
   </div>
@@ -49,7 +52,7 @@
     </div>
 
     <span class="fecha">
-      {{ publicacion().createdAt | date : 'dd/MM/yyyy HH:mm' }}
+      {{ publicacion().createdAt | tiempoRelativo }}
     </span>
   </div>
 

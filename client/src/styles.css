@@ -11,12 +11,24 @@ body {
   background-size: cover;
 }
 
-
 * {
   box-sizing: border-box;
 }
 
-/* From Uiverse.io by ilkhoeri */ 
+/* Estilos para menciones (@usuario) */
+.mencion {
+  color: #7a5af8;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.mencion:hover {
+  color: #9b7dff;
+  text-decoration: underline;
+}
+
+/* From Uiverse.io by ilkhoeri */
 .button {
   --h-button: 48px;
   --w-button: 102px;
@@ -41,7 +53,7 @@ body {
 }
 .button::before,
 .button::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: var(--space);
   transition: all 0.5s ease-in-out;
@@ -50,11 +62,7 @@ body {
 }
 .button::before {
   --space: 1px;
-  background: linear-gradient(
-    177.95deg,
-    rgba(255, 255, 255, 0.19) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(177.95deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0) 100%);
 }
 .button::after {
   --space: 2px;
@@ -88,7 +96,7 @@ body {
   border-top-right-radius: var(--round);
 }
 .fold::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   right: 0;
@@ -277,8 +285,12 @@ p {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes snow {
