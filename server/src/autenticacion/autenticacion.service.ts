@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 import { UsuariosService } from 'src/usuarios/usuarios.service';
@@ -7,7 +11,8 @@ import { CreateUsuarioDto } from 'src/usuarios/dto/create-usuario.dto';
 
 @Injectable()
 export class AutenticacionService {
-  private readonly JWT_SECRET = process.env.JWT_SECRET || 'mi-clave-secreta-super-segura';
+  private readonly JWT_SECRET =
+    process.env.JWT_SECRET || 'mi-clave-secreta-super-segura';
   private readonly JWT_EXPIRES_IN = '15m';
 
   constructor(private usuariosService: UsuariosService) {}
@@ -21,7 +26,11 @@ export class AutenticacionService {
     return bcrypt.compare(password, hashedPassword);
   }
 
-  private generateToken(userId: string, username: string, perfil: string): string {
+  private generateToken(
+    userId: string,
+    username: string,
+    perfil: string,
+  ): string {
     const payload = { id: userId, username, perfil };
     return jwt.sign(payload, this.JWT_SECRET, {
       expiresIn: this.JWT_EXPIRES_IN,
@@ -37,7 +46,9 @@ export class AutenticacionService {
   }
 
   async registro(registroDto: CreateUsuarioDto, imagenUrl?: string) {
-    const existe = await this.usuariosService.findByEmailOrUsername(registroDto.email);
+    const existe = await this.usuariosService.findByEmailOrUsername(
+      registroDto.email,
+    );
     if (existe) {
       throw new ConflictException('El email o nombre de usuario ya existe');
     }
@@ -49,33 +60,48 @@ export class AutenticacionService {
       password: hashedPassword,
       imagen: imagenUrl || '',
       perfil: 'usuario',
-      fechaNacimiento: new Date(registroDto.fechaNacimiento),
     };
 
     const usuarioCreado = await this.usuariosService.create(usuarioAInsertar);
 
-    const { password, ...usuarioSinPassword } = (usuarioCreado as UsuarioDocument).toObject();
+    const { password, ...usuarioSinPassword } = (
+      usuarioCreado as UsuarioDocument
+    ).toObject();
 
-    const token = this.generateToken(usuarioSinPassword._id.toString(), usuarioSinPassword.username, usuarioSinPassword.perfil);
+    const token = this.generateToken(
+      usuarioSinPassword._id.toString(),
+      usuarioSinPassword.username,
+      usuarioSinPassword.perfil,
+    );
 
     return { token, usuario: usuarioSinPassword };
   }
 
   async login(identifier: string, passwordIngresada: string) {
-    const usuario = await this.usuariosService.findByEmailOrUsername(identifier);
+    const usuario =
+      await this.usuariosService.findByEmailOrUsername(identifier);
 
     if (!usuario) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const isMatch = await this.comparePasswords(passwordIngresada, usuario.password);
+    const isMatch = await this.comparePasswords(
+      passwordIngresada,
+      usuario.password,
+    );
     if (!isMatch) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
+    const { password, ...usuarioSinPassword } = (
+      usuario as UsuarioDocument
+    ).toObject();
 
-    const token = this.generateToken(usuarioSinPassword._id.toString(), usuarioSinPassword.username, usuarioSinPassword.perfil,);
+    const token = this.generateToken(
+      usuarioSinPassword._id.toString(),
+      usuarioSinPassword.username,
+      usuarioSinPassword.perfil,
+    );
 
     return { token, usuario: usuarioSinPassword };
   }
@@ -88,7 +114,9 @@ export class AutenticacionService {
       throw new UnauthorizedException('Usuario no encontrado');
     }
 
-    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
+    const { password, ...usuarioSinPassword } = (
+      usuario as UsuarioDocument
+    ).toObject();
     return usuarioSinPassword;
   }
 
@@ -100,9 +128,15 @@ export class AutenticacionService {
       throw new UnauthorizedException('Usuario no encontrado');
     }
 
-    const nuevoToken = this.generateToken(payload.id, payload.username, payload.perfil);
+    const nuevoToken = this.generateToken(
+      payload.id,
+      payload.username,
+      payload.perfil,
+    );
 
-    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
+    const { password, ...usuarioSinPassword } = (
+      usuario as UsuarioDocument
+    ).toObject();
 
     return { token: nuevoToken, usuario: usuarioSinPassword };
   }
