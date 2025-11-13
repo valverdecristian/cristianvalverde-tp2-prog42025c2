@@ -46,8 +46,7 @@ export class Loading implements OnInit {
       error: (error) => {
         console.log('Token inválido o expirado, redirigiendo al login');
 
-        localStorage.removeItem('token');
-        localStorage.removeItem('usuario');
+        this.authStateService.logoutAuth();
 
         setTimeout(() => {
           this.router.navigate(['/login']);

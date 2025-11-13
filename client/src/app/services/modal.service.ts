@@ -1,28 +1,34 @@
 import { Injectable, signal } from '@angular/core';
-
-export interface ConfirmacionConfig {
-  titulo: string;
-  mensaje: string;
-  textoConfirmar?: string;
-  textoCancelar?: string;
-  soloAlerta?: boolean;
-}
+import { ConfirmacionConfig } from '../interfaces/confirmacion-config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModalService {
   private mostrarModalSignal = signal(false);
-  private configSignal = signal<ConfirmacionConfig>({titulo: '', mensaje: '', textoConfirmar: 'Confirmar',
-    textoCancelar: 'Cancelar', soloAlerta: false});
+  private configSignal = signal<ConfirmacionConfig>({
+    titulo: '',
+    mensaje: '',
+    textoConfirmar: 'Confirmar',
+    textoCancelar: 'Cancelar',
+    soloAlerta: false,
+  });
   private resolveCallback?: (valor: boolean) => void;
 
   readonly mostrarModal = this.mostrarModalSignal.asReadonly();
   readonly config = this.configSignal.asReadonly();
 
   confirmar(config: ConfirmacionConfig): Promise<boolean> {
-    this.configSignal.set({...config, textoConfirmar: config.textoConfirmar || 'Confirmar',
-      textoCancelar: config.textoCancelar || 'Cancelar', soloAlerta: false });
+    if (this.mostrarModalSignal()) {
+      return Promise.resolve(false);
+    }
+
+    this.configSignal.set({
+      ...config,
+      textoConfirmar: config.textoConfirmar || 'Confirmar',
+      textoCancelar: config.textoCancelar || 'Cancelar',
+      soloAlerta: false
+    });
     this.mostrarModalSignal.set(true);
 
     return new Promise<boolean>((resolve) => {
@@ -31,12 +37,24 @@ export class ModalService {
   }
 
   alerta(config: { titulo: string; mensaje: string; textoBoton?: string }): Promise<void> {
-    this.configSignal.set({ titulo: config.titulo, mensaje: config.mensaje, textoConfirmar: config.textoBoton || 'OK',
-      textoCancelar: 'Cancelar', soloAlerta: true });
+    if (this.mostrarModalSignal()) {
+      return Promise.resolve();
+    }
+
+    this.configSignal.set({
+      titulo: config.titulo,
+      mensaje: config.mensaje,
+      textoConfirmar: config.textoBoton || 'OK',
+      textoCancelar: 'Cancelar',
+      soloAlerta: true,
+    });
     this.mostrarModalSignal.set(true);
 
     return new Promise<void>((resolve) => {
-      this.resolveCallback = () => { resolve(); return true; };
+      this.resolveCallback = () => {
+        resolve();
+        return true;
+      };
     });
   }
 

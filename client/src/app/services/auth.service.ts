@@ -50,9 +50,13 @@ export class AuthService {
   }
 
   cerrarSesion(): void {
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('token');
+    this.logoutAuth();
     this.usuarioSignal.set(null);
     this.router.navigate(['/login']);
+  }
+
+  logoutAuth(): void {
+    localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
   }
 }
