@@ -5,6 +5,7 @@ import { PublicacionesService } from '../../services/publicaciones';
 import { PublicacionComponent } from '../../components/publicacion/publicacion';
 import { ModalService } from '../../services/modal.service';
 import { AuthService } from '../../services/auth.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-publicaciones',
@@ -32,6 +33,11 @@ export class Publicaciones implements OnInit {
     const user = this.usuario();
     return user?.username || user?.nombre || 'Usuario';
   });
+
+  readonly MIN_TITULO = 3;
+  readonly MAX_TITULO = 100;
+  readonly MIN_DESCRIPCION = 10;
+  readonly MAX_DESCRIPCION = 500;
 
   constructor(private publicacionesService: PublicacionesService, private fb: FormBuilder, private modalService: ModalService, private authService: AuthService) {}
 
@@ -170,5 +176,21 @@ export class Publicaciones implements OnInit {
     this.publicacionForm.reset();
     this.imagenSeleccionada = null;
     this.vistaPrevia = null;
+  }
+
+  getImagenUrl(path: string | undefined): string {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path;
+    }
+    return `${environment.apiUrl}${path}`;
+  }
+
+  obtenerLongitudTitulo(): number {
+    return this.publicacionForm.get('titulo')?.value?.length || 0;
+  }
+
+  obtenerLongitudDescripcion(): number {
+    return this.publicacionForm.get('descripcion')?.value?.length || 0;
   }
 }

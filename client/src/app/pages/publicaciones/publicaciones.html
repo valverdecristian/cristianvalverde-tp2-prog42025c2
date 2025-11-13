@@ -3,7 +3,13 @@
     @if (!mostrarFormulario()) {
     <div class="crear-publicacion-trigger" (click)="toggleFormulario()">
       <div class="user-avatar">
-        <i class="bi bi-person-circle"></i>
+        @if (usuario()?.imagen) {
+        <img [src]="getImagenUrl(usuario()!.imagen)" [alt]="nombreUsuario()" />
+        } @else {
+        <div class="avatar-placeholder">
+          {{ nombreUsuario().charAt(0).toUpperCase() }}
+        </div>
+        }
       </div>
       <div class="input-placeholder">¿Qué estás pensando, {{ nombreUsuario() }}?</div>
     </div>
@@ -25,24 +31,47 @@
       <div class="crear-publicacion-body">
         <div class="user-info">
           <div class="user-avatar">
-            <i class="bi bi-person-circle"></i>
+            @if (usuario()?.imagen) {
+            <img [src]="getImagenUrl(usuario()!.imagen)" [alt]="nombreUsuario()" />
+            } @else {
+            <div class="avatar-placeholder">
+              {{ nombreUsuario().charAt(0).toUpperCase() }}
+            </div>
+            }
           </div>
           <div class="user-name">{{ nombreUsuario() }}</div>
         </div>
 
-        <textarea
-          formControlName="titulo"
-          placeholder="Título de tu publicación"
-          class="input-titulo"
-          rows="1"
-        ></textarea>
+        <div class="input-group">
+          <textarea
+            formControlName="titulo"
+            placeholder="Título de la publicación"
+            class="input-titulo"
+            rows="1"
+            [maxlength]="MAX_TITULO"
+          ></textarea>
+          <div class="contador-caracteres">
+            @if (obtenerLongitudTitulo() > 0 && obtenerLongitudTitulo() < MIN_TITULO) {
+            <span class="hint-text">Mínimo {{ MIN_TITULO }} caracteres</span>
+            }
+          </div>
+        </div>
 
-        <textarea
-          formControlName="descripcion"
-          placeholder="¿Qué estás pensando, {{ nombreUsuario() }}?"
-          class="input-descripcion"
-          rows="4"
-        ></textarea>
+        <div class="input-group">
+          <textarea
+            formControlName="descripcion"
+            placeholder="Descripción de la publicación"
+            class="input-descripcion"
+            rows="4"
+            [maxlength]="MAX_DESCRIPCION"
+          ></textarea>
+          <div class="contador-caracteres">
+            @if (obtenerLongitudDescripcion() > 0 && obtenerLongitudDescripcion() < MIN_DESCRIPCION)
+            {
+            <span class="hint-text">Mínimo {{ MIN_DESCRIPCION }} caracteres</span>
+            }
+          </div>
+        </div>
 
         @if (vistaPrevia) {
         <div class="imagen-preview-container">
