@@ -15,7 +15,8 @@ export class SessionTimerService {
 
   iniciarContador(): void {
     this.detenerContador();
-    this.tiempoRestante.set(600);
+    // TODO: se cambio el tiempo a 2 minutos para pruebas
+    this.tiempoRestante.set(120);
     this.modalMostrado = false;
 
     this.timerInterval = setInterval(() => {
@@ -24,7 +25,7 @@ export class SessionTimerService {
       if (tiempoActual <= 0) {
         this.detenerContador();
         this.cerrarSesionPorExpiracion();
-      } else if (tiempoActual === 300 && !this.modalMostrado) {
+      } else if (tiempoActual === 60 && !this.modalMostrado) {
         this.modalMostrado = true;
         this.mostrarModalExtension();
       } else {
@@ -45,7 +46,7 @@ export class SessionTimerService {
     this.modalService
       .confirmar({
         titulo: 'Sesión por expirar',
-        mensaje: 'Tu sesión expirará en 5 minutos. ¿Deseas extender tu sesión?',
+        mensaje: 'Tu sesión expirará en 1 minuto. ¿Deseas extender tu sesión?',
         textoConfirmar: 'Sí, extender',
         textoCancelar: 'No'
       })
@@ -89,7 +90,6 @@ export class SessionTimerService {
   private cerrarSesionPorExpiracion(): void {
     this.detenerContador();
     this.authService.cerrarSesion();
-    alert('Tu sesión ha expirado. Por favor, inicia sesión nuevamente');
   }
 
   obtenerTiempoRestante(): number {

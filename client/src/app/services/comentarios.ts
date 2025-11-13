@@ -26,7 +26,7 @@ export class ComentariosService {
   }
 
   contarPorPublicacion(publicacionId: string): Observable<ComentarioResponse> {
-    const params = new HttpParams().set('limit', '0');
+    const params = new HttpParams().set('limit', '1').set('offset', '0');
     return this.http.get<ComentarioResponse>(`${this.apiUrl}/publicaciones/${publicacionId}`, {
       params,
     });
