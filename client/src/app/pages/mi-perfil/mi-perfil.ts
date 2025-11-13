@@ -26,9 +26,9 @@ export class MiPerfil implements OnInit {
       const todasLasPublicaciones = this.publicacionesService.publicaciones();
 
       if (usuario && todasLasPublicaciones.length > 0) {
-        const misPublicaciones = todasLasPublicaciones
-          .filter((p) => p.autor._id.toString() === usuario._id.toString())
-          .slice(0, 3);
+        const misPublicaciones = todasLasPublicaciones.filter(
+          (p) => p.autor._id.toString() === usuario._id.toString()
+        );
 
         this.publicaciones.set(misPublicaciones);
       }

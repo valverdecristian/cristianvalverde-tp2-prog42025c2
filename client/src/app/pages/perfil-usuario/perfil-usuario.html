@@ -1,0 +1,123 @@
+<div class="perfil-container">
+  @if (cargando()) {
+  <div class="loading-overlay">
+    <div class="loading-container">
+      <div class="box-of-star1">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star2">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star3">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star4">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div data-js="astro" class="astronaut">
+        <div class="head"></div>
+        <div class="arm arm-left"></div>
+        <div class="arm arm-right"></div>
+        <div class="body">
+          <div class="panel"></div>
+        </div>
+        <div class="leg leg-left"></div>
+        <div class="leg leg-right"></div>
+        <div class="schoolbag"></div>
+      </div>
+      <div class="loading-text">
+        <p>Cargando perfil...</p>
+      </div>
+    </div>
+  </div>
+  } @if (mensajeError()) {
+  <div class="mensaje-error">
+    {{ mensajeError() }}
+    <button class="btn-volver" (click)="volver()">
+      <i class="bi bi-arrow-left"></i>
+      Volver a publicaciones
+    </button>
+  </div>
+  } @if (usuario() && !cargando()) {
+
+  <div class="perfil-card">
+    <div class="perfil-header">
+      <div class="avatar-section">
+        @if (usuario()!.imagen) {
+        <img
+          [src]="getImagenUrl(usuario()!.imagen)"
+          [alt]="usuario()!.username"
+          class="avatar-grande"
+        />
+        } @else {
+        <div class="avatar-placeholder-grande">
+          {{ usuario()!.username.charAt(0).toUpperCase() }}
+        </div>
+        }
+      </div>
+
+      <div class="perfil-info">
+        <h2>{{ usuario()!.nombre }} {{ usuario()!.apellido }}</h2>
+        <p class="username">@{{ usuario()!.username }}</p>
+        <p class="email">{{ usuario()!.email }}</p>
+      </div>
+    </div>
+
+    <div class="perfil-detalles">
+      @if (usuario()!.descripcion) {
+      <div class="detalle-item descripcion">
+        <strong>Descripción:</strong>
+        <p>{{ usuario()!.descripcion }}</p>
+      </div>
+      }
+
+      <div class="detalle-item">
+        <strong>Perfil:</strong>
+        <span class="badge" [class.badge-admin]="usuario()!.perfil === 'administrador'">
+          {{ usuario()!.perfil }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="publicaciones-section">
+    <h3>Publicaciones de @{{ usuario()!.username }}</h3>
+
+    @if (publicaciones().length === 0) {
+    <div class="sin-publicaciones">
+      <p>{{ esPerfilPropio() ? 'No tienes' : 'No tiene' }} publicaciones aún</p>
+    </div>
+    }
+
+    <div class="publicaciones-list">
+      @for (publicacion of publicaciones(); track publicacion._id) {
+      <app-publicacion [publicacion]="publicacion"></app-publicacion>
+      }
+    </div>
+  </div>
+  }
+</div>

@@ -31,6 +31,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'perfil/:username',
+    loadComponent: () =>
+      import('./pages/perfil-usuario/perfil-usuario').then((m) => m.PerfilUsuario),
+    canActivate: [authGuard],
+  },
+  {
     path: '**',
     redirectTo: '',
     pathMatch: 'full',

@@ -1,16 +1,20 @@
 <div class="publicacion-card">
   <div class="publicacion-header">
     <div class="autor-info">
-      @if (publicacion().autor.imagen) {
-      <img [src]="getImagenUrl(publicacion().autor.imagen)" [alt]="publicacion().autor.username" class="avatar"/>
-      } @else {
-      <div class="avatar-placeholder">
-        {{ publicacion().autor.username.charAt(0).toUpperCase() }}
+      <div class="avatar-clickeable" (click)="verPerfil(publicacion().autor.username, $event)">
+        @if (publicacion().autor.imagen) {
+        <img [src]="getImagenUrl(publicacion().autor.imagen)" [alt]="publicacion().autor.username" class="avatar"/>
+        } @else {
+        <div class="avatar-placeholder">
+          {{ publicacion().autor.username.charAt(0).toUpperCase() }}
+        </div>
+        }
       </div>
-      }
 
       <div class="autor-datos">
-        <strong>{{ publicacion().autor.username }}</strong>
+        <strong class="username-clickeable" (click)="verPerfil(publicacion().autor.username, $event)">
+          {{ publicacion().autor.username }}
+        </strong>
         @if (publicacion().autor.nombre && publicacion().autor.apellido) {
         <span class="nombre-completo">
           {{ publicacion().autor.nombre }} {{ publicacion().autor.apellido }}

@@ -6,18 +6,20 @@ import { Model } from 'mongoose';
 
 @Injectable()
 export class UsuariosService {
-
-  constructor(@InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>,) {}
+  constructor(@InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>) {}
 
   async create(usuario: Partial<Usuario>): Promise<Usuario> {
     const nuevoUsuario = new this.usuarioModel(usuario);
     return await nuevoUsuario.save();
   }
-  
+
   async findByEmailOrUsername(identifier: string): Promise<Usuario | null> {
-    return this.usuarioModel.findOne({
-      $or: [{ email: identifier }, { username: identifier }],
-    }).select('+password').exec();
+    return this.usuarioModel
+      .findOne({
+        $or: [{ email: identifier }, { username: identifier }],
+      })
+      .select('+password')
+      .exec();
   }
 
   async findAll() {
@@ -26,6 +28,10 @@ export class UsuariosService {
 
   async findOne(id: string) {
     return await this.usuarioModel.findById(id);
+  }
+
+  async findByUsername(username: string): Promise<Usuario | null> {
+    return await this.usuarioModel.findOne({ username }).exec();
   }
 
   async update(id: string, updateUsuarioDto: UpdateUsuarioDto) {

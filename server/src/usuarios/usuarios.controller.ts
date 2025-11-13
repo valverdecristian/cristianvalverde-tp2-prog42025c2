@@ -10,6 +10,11 @@ export class UsuariosController {
     return this.usuariosService.findAll();
   }
 
+  @Get('username/:username')
+  findByUsername(@Param('username') username: string) {
+    return this.usuariosService.findByUsername(username);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.usuariosService.findOne(id);

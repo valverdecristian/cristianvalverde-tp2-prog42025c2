@@ -1,6 +1,7 @@
 import { Component, input, signal, OnInit, computed, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ComentariosService } from '../../services/comentarios';
 import { AuthService } from '../../services/auth.service';
 import { ModalService } from '../../services/modal.service';
@@ -34,7 +35,7 @@ export class ComentariosComponent implements OnInit {
 
   MAX_CARACTERES = 300;
 
-  constructor(private comentariosService: ComentariosService, private authService: AuthService, private modalService: ModalService) {}
+  constructor(private comentariosService: ComentariosService, private authService: AuthService, private modalService: ModalService, private router: Router) {}
 
   ngOnInit() {
     this.cargarComentarios();
@@ -89,12 +90,18 @@ export class ComentariosComponent implements OnInit {
     const texto = this.nuevoComentario().trim();
 
     if (!texto) {
-      this.modalService.alerta({ titulo: 'Comentario vacío', mensaje: 'Por favor escribe algo antes de comentar' });
+      this.modalService.alerta({
+        titulo: 'Comentario vacío',
+        mensaje: 'Por favor escribe algo antes de comentar',
+      });
       return;
     }
 
     if (texto.length > this.MAX_CARACTERES) {
-      this.modalService.alerta({ titulo: 'Comentario muy largo', mensaje: `El comentario no puede superar los ${this.MAX_CARACTERES} caracteres` });
+      this.modalService.alerta({
+        titulo: 'Comentario muy largo',
+        mensaje: `El comentario no puede superar los ${this.MAX_CARACTERES} caracteres`,
+      });
       return;
     }
 
@@ -166,12 +173,18 @@ export class ComentariosComponent implements OnInit {
     const texto = this.textoEditando().trim();
 
     if (!texto) {
-      this.modalService.alerta({ titulo: 'Comentario vacío', mensaje: 'El comentario no puede estar vacío' });
+      this.modalService.alerta({
+        titulo: 'Comentario vacío',
+        mensaje: 'El comentario no puede estar vacío',
+      });
       return;
     }
 
     if (texto.length > this.MAX_CARACTERES) {
-      this.modalService.alerta({ titulo: 'Comentario muy largo', mensaje: `El comentario no puede superar los ${this.MAX_CARACTERES} caracteres` });
+      this.modalService.alerta({
+        titulo: 'Comentario muy largo',
+        mensaje: `El comentario no puede superar los ${this.MAX_CARACTERES} caracteres`,
+      });
       return;
     }
 
@@ -189,7 +202,10 @@ export class ComentariosComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error al actualizar comentario:', error);
-        this.modalService.alerta({ titulo: 'Error', mensaje: error.error?.message || 'Error al actualizar el comentario' });
+        this.modalService.alerta({
+          titulo: 'Error',
+          mensaje: error.error?.message || 'Error al actualizar el comentario',
+        });
         this.enviando.set(false);
       },
     });
@@ -219,5 +235,12 @@ export class ComentariosComponent implements OnInit {
     if (horas > 0) return `hace ${horas} hora${horas > 1 ? 's' : ''}`;
     if (minutos > 0) return `hace ${minutos} minuto${minutos > 1 ? 's' : ''}`;
     return 'hace un momento';
+  }
+
+  verPerfil(username: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/perfil', username]);
   }
 }

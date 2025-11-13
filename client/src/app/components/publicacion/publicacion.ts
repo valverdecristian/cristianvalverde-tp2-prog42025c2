@@ -98,7 +98,7 @@ export class PublicacionComponent implements OnInit {
           // Publicación eliminada exitosamente
         },
         error: () => {
-          this.modalService.alerta({ titulo: 'Error', mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo.' });
+          this.modalService.alerta({ titulo: 'Error', mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo' });
         },
       });
     }
@@ -120,5 +120,12 @@ export class PublicacionComponent implements OnInit {
 
   verDetalle() {
     this.router.navigate(['/publicaciones', this.publicacion()._id]);
+  }
+
+  verPerfil(username: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/perfil', username]);
   }
 }

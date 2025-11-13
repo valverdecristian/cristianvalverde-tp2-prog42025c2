@@ -15,12 +15,18 @@ export class UsuariosService {
   private getHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');
     return new HttpHeaders({
-      'Authorization': token ? `Bearer ${token}` : '',
+      Authorization: token ? `Bearer ${token}` : ''
     });
   }
 
   obtenerPorId(id: string): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.apiUrl}/${id}`, {
+      headers: this.getHeaders(),
+    });
+  }
+
+  obtenerPorUsername(username: string): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.apiUrl}/username/${username}`, {
       headers: this.getHeaders(),
     });
   }

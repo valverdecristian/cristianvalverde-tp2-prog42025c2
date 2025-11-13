@@ -49,17 +49,21 @@
     <div class="comentario-item">
       <div class="comentario-header">
         <div class="autor-comentario">
-          @if (comentario.autor.imagen) {
-          <img [src]="getImagenUrl(comentario.autor.imagen)" [alt]="comentario.autor.username" class="avatar-comentario" />
-          } @else {
-          <div class="avatar-placeholder-comentario">
-            {{ comentario.autor.username.charAt(0).toUpperCase() }}
+          <div class="avatar-clickeable" (click)="verPerfil(comentario.autor.username, $event)">
+            @if (comentario.autor.imagen) {
+            <img [src]="getImagenUrl(comentario.autor.imagen)" [alt]="comentario.autor.username" class="avatar-comentario"/>
+            } @else {
+            <div class="avatar-placeholder-comentario">
+              {{ comentario.autor.username.charAt(0).toUpperCase() }}
+            </div>
+            }
           </div>
-          }
 
           <div class="info-autor">
             <div class="autor-info-linea">
-              <strong>{{ comentario.autor.username }}</strong>
+              <strong class="username-clickeable" (click)="verPerfil(comentario.autor.username, $event)">
+                {{ comentario.autor.username }}
+              </strong>
               <span class="fecha-comentario">{{ comentario.createdAt | tiempoRelativo }}</span>
             </div>
           </div>
@@ -90,7 +94,12 @@
         </div>
 
         <div class="input-comentario-container">
-          <textarea [(ngModel)]="textoEditando" class="input-editar-comentario" rows="2" maxlength="300"></textarea>
+          <textarea
+            [(ngModel)]="textoEditando"
+            class="input-editar-comentario"
+            rows="2"
+            maxlength="300"
+          ></textarea>
           <div class="comentario-actions">
             <span class="contador-caracteres"
               >{{ textoEditando().length }}/{{ MAX_CARACTERES }}</span

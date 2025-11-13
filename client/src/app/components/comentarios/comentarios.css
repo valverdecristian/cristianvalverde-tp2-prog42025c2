@@ -192,6 +192,25 @@
   gap: 0.75rem;
 }
 
+.avatar-clickeable {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.avatar-clickeable:hover {
+  transform: scale(1.1);
+}
+
+.username-clickeable {
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.username-clickeable:hover {
+  color: #40c9ff;
+  text-decoration: underline;
+}
+
 .acciones-comentario {
   display: flex;
   gap: 0.5rem;
