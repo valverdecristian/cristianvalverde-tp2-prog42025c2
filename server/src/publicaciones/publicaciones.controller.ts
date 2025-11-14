@@ -19,12 +19,22 @@ export class PublicacionesController {
   async crearPublicacion(@Body() createDto: CreatePublicacionDto & { autorId?: string }, @UploadedFile() file: Express.Multer.File) {
     let imagenUrl: string | undefined;
 
-    if (file) {
-      imagenUrl = await this.supabaseService.uploadImage(file, 'publicaciones');
-    }
+    try {
+      if (file) {
+        console.log('Subiendo imagen a Supabase...', { nombre: file.originalname, tamaño: file.size });
+        imagenUrl = await this.supabaseService.uploadImage(file, 'publicaciones');
+        console.log('Imagen subida exitosamente:', imagenUrl);
+      }
 
-    const autorId = createDto.autorId || '';
-    return this.publicacionesService.create(createDto, autorId, imagenUrl);
+      const autorId = createDto.autorId || '';
+      console.log('Creando publicación...', { autorId, imagenUrl });
+      const resultado = await this.publicacionesService.create(createDto, autorId, imagenUrl);
+      console.log('Publicación creada exitosamente:', resultado._id);
+      return resultado;
+    } catch (error) {
+      console.error('Error en crearPublicacion:', error);
+      throw error;
+    }
   }
 
   @Get()
