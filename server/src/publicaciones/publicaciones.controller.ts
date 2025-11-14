@@ -2,23 +2,28 @@ import { Controller, Get, Post, Body, Query, ParseIntPipe, DefaultValuePipe, Use
 import { PublicacionesService } from './publicaciones.service';
 import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { JwtGuard } from 'src/guards/jwt/jwt.guard';
+import { SupabaseService } from '../supabase/supabase.service';
 
 @Controller('publicaciones')
 export class PublicacionesController {
-  constructor(private readonly publicacionesService: PublicacionesService) {}
+  constructor(private readonly publicacionesService: PublicacionesService, private readonly supabaseService: SupabaseService) {}
 
   @Post()
-  @UseInterceptors(FileInterceptor('imagen'))
-  crearPublicacion(
-    @Body() createDto: CreatePublicacionDto & { autorId?: string },
-    @UploadedFile() file: Express.Multer.File,
-  ) {
-    const imagenUrl = file
-      ? `/uploads/publicaciones/${file.filename}`
-      : undefined;
-    const autorId = createDto.autorId || '';
+  @UseInterceptors(
+    FileInterceptor('imagen', {
+      storage: memoryStorage(),
+    }),
+  )
+  async crearPublicacion(@Body() createDto: CreatePublicacionDto & { autorId?: string }, @UploadedFile() file: Express.Multer.File) {
+    let imagenUrl: string | undefined;
 
+    if (file) {
+      imagenUrl = await this.supabaseService.uploadImage(file, 'publicaciones');
+    }
+
+    const autorId = createDto.autorId || '';
     return this.publicacionesService.create(createDto, autorId, imagenUrl);
   }
 
