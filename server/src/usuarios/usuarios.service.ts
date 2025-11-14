@@ -3,7 +3,6 @@ import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Usuario, UsuarioDocument } from './entities/usuario.entity';
 import { Model } from 'mongoose';
-import * as bcrypt from 'bcrypt';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 
 @Injectable()
@@ -16,11 +15,8 @@ export class UsuariosService {
       throw new ConflictException('El email o username ya están registrados');
     }
 
-    const hashedPassword = await bcrypt.hash(createUsuarioDto.password, 10);
-
     const nuevoUsuario = new this.usuarioModel({
       ...createUsuarioDto,
-      password: hashedPassword,
       activo:
         createUsuarioDto.activo !== undefined ? createUsuarioDto.activo : true,
       perfil: createUsuarioDto.perfil || 'usuario',
