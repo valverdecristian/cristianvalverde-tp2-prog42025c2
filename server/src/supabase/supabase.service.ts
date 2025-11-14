@@ -5,12 +5,21 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 export class SupabaseService {
   private supabase: SupabaseClient<any, 'public', any>;
   private bucketName = 'red-social-imagenes';
-  private supabaseUrl = process.env.SUPABASE_URL || 'https://wtjylfdfdwowzzvunlpa.supabase.co';
-  private supabaseKey = process.env.SUPABASE_KEY ||
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind0anlsZmRmZHdvd3p6dnVubHBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI4MDI0ODMsImV4cCI6MjA2ODM3ODQ4M30.fqCZIiw9N8PMjyCKCH1378bztIChdLfisXbEzbIkEfE';
 
   constructor() {
-    this.supabase = createClient(this.supabaseUrl, this.supabaseKey);
+    const supabaseUrl =
+      process.env.SUPABASE_URL || 'https://wtjylfdfdwowzzvunlpa.supabase.co';
+    const supabaseKey =
+      process.env.SUPABASE_KEY ||
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind0anlsZmRmZHdvd3p6dnVubHBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI4MDI0ODMsImV4cCI6MjA2ODM3ODQ4M30.fqCZIiw9N8PMjyCKCH1378bztIChdLfisXbEzbIkEfE';
+
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error(
+        'Faltan las credenciales de Supabase (SUPABASE_URL o SUPABASE_KEY)',
+      );
+    }
+
+    this.supabase = createClient(supabaseUrl, supabaseKey);
   }
 
   async uploadImage(
