@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Delete, Post, Patch, Body, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Param, Delete, Post, Body, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { UsuariosService } from './usuarios.service';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
 import { JwtGuard } from '../guards/jwt/jwt.guard';
@@ -29,25 +29,36 @@ export class UsuariosController {
   @Post()
   @UseGuards(JwtGuard, AdminGuard)
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() createUsuarioDto: CreateUsuarioDto) {
-    return this.usuariosService.create(createUsuarioDto);
+  async create(@Body() createUsuarioDto: CreateUsuarioDto) {
+    const usuario = await this.usuariosService.create(createUsuarioDto, false);
+    const usuarioObj = (usuario as any).toObject();
+    const { password, ...usuarioSinPassword } = usuarioObj;
+    return {
+      statusCode: HttpStatus.CREATED,
+      message: 'Usuario creado exitosamente',
+      data: usuarioSinPassword,
+    };
   }
 
   @Delete(':id')
   @UseGuards(JwtGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
-  remove(@Param('id') id: string) {
-    return this.usuariosService.remove(id);
+  async remove(@Param('id') id: string) {
+    await this.usuariosService.remove(id);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Usuario eliminado permanentemente',
+    };
   }
 
-  @Patch(':id/baja')
+  @Delete(':id/baja')
   @UseGuards(JwtGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
   baja(@Param('id') id: string) {
     return this.usuariosService.baja(id);
   }
 
-  @Patch(':id/alta')
+  @Post(':id/alta')
   @UseGuards(JwtGuard, AdminGuard)
   @HttpCode(HttpStatus.OK)
   alta(@Param('id') id: string) {

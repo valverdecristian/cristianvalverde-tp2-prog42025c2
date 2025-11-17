@@ -4,19 +4,26 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Usuario, UsuarioDocument } from './entities/usuario.entity';
 import { Model } from 'mongoose';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsuariosService {
   constructor(@InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>) {}
 
-  async create(createUsuarioDto: CreateUsuarioDto): Promise<Usuario> {
+  async create(createUsuarioDto: CreateUsuarioDto, esHasheado = false): Promise<Usuario> {
     const usuarioExistente = await this.findByEmailOrUsername(createUsuarioDto.email);
     if (usuarioExistente) {
       throw new ConflictException('El email o username ya están registrados');
     }
 
+    let password = createUsuarioDto.password;
+    if (!esHasheado) {
+      password = await bcrypt.hash(createUsuarioDto.password, 10);
+    }
+
     const nuevoUsuario = new this.usuarioModel({
       ...createUsuarioDto,
+      password,
       activo:
         createUsuarioDto.activo !== undefined ? createUsuarioDto.activo : true,
       perfil: createUsuarioDto.perfil || 'usuario',
@@ -83,10 +90,16 @@ export class UsuariosService {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
     }
 
-    return await this.usuarioModel.updateOne(
-      { _id: id },
-      { $set: { activo: false } },
-    );
+    if (!usuario.activo) {
+      throw new ConflictException('El usuario ya está deshabilitado');
+    }
+
+    await this.usuarioModel.updateOne({ _id: id }, { $set: { activo: false } });
+
+    return {
+      message: `Usuario ${usuario.username} ha sido deshabilitado exitosamente`,
+      usuario: { id: usuario._id, username: usuario.username, activo: false },
+    };
   }
 
   async alta(id: string) {
@@ -95,9 +108,15 @@ export class UsuariosService {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
     }
 
-    return await this.usuarioModel.updateOne(
-      { _id: id },
-      { $set: { activo: true } },
-    );
+    if (usuario.activo) {
+      throw new ConflictException('El usuario ya está habilitado');
+    }
+
+    await this.usuarioModel.updateOne({ _id: id }, { $set: { activo: true } });
+
+    return {
+      message: `Usuario ${usuario.username} ha sido rehabilitado exitosamente`,
+      usuario: { id: usuario._id, username: usuario.username, activo: true },
+    };
   }
 }

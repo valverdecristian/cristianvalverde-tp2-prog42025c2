@@ -58,7 +58,7 @@ export class AutenticacionService {
       perfil: 'usuario',
     };
 
-    const usuarioCreado = await this.usuariosService.create(usuarioAInsertar);
+    const usuarioCreado = await this.usuariosService.create(usuarioAInsertar, true);
 
     const { password, ...usuarioSinPassword } = (
       usuarioCreado as UsuarioDocument
@@ -79,6 +79,10 @@ export class AutenticacionService {
 
     if (!usuario) {
       throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    if (!usuario.activo) {
+      throw new UnauthorizedException('Tu cuenta ha sido deshabilitada. Contacta al administrador para más información');
     }
 
     const isMatch = await this.comparePasswords(
