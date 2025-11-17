@@ -30,13 +30,23 @@ export class PublicacionComponent implements OnInit {
     return publicacion.autor._id.toString() === usuario._id.toString();
   });
 
+  esAdministrador = computed(() => {
+    const usuario = this.authService.obtenerUsuario();
+    return usuario?.perfil === 'administrador';
+  });
+
+  puedeEliminar = computed(() => {
+    return this.esMiPublicacion() || this.esAdministrador();
+  });
+
   tieneLike = computed(() => {
     const usuario = this.authService.obtenerUsuario();
     if (!usuario) return false;
     return this.publicacion().meGusta.some((id) => id.toString() === usuario._id.toString());
   });
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private modalService: ModalService, private comentariosService: ComentariosService, private router: Router) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService,
+    private modalService: ModalService, private comentariosService: ComentariosService, private router: Router) {}
 
   ngOnInit() {
     this.comentariosService.contarPorPublicacion(this.publicacion()._id).subscribe({
@@ -85,9 +95,18 @@ export class PublicacionComponent implements OnInit {
   }
 
   async eliminar(): Promise<void> {
+    const esAdmin = this.esAdministrador();
+    const esMia = this.esMiPublicacion();
+
+    let mensaje = '¿Estás seguro de que deseas eliminar esta publicación?';
+    if (esAdmin && !esMia) {
+      mensaje =
+        '¿Estás seguro de que deseas eliminar esta publicación? Esta acción se realizará como administrador.';
+    }
+
     const confirmado = await this.modalService.confirmar({
       titulo: 'Confirmar eliminación',
-      mensaje: '¿Estás seguro de que deseas eliminar esta publicación?',
+      mensaje: mensaje,
       textoConfirmar: 'Eliminar',
       textoCancelar: 'Cancelar',
     });
@@ -98,7 +117,10 @@ export class PublicacionComponent implements OnInit {
           // Publicación eliminada exitosamente
         },
         error: () => {
-          this.modalService.alerta({ titulo: 'Error', mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo' });
+          this.modalService.alerta({
+            titulo: 'Error',
+            mensaje: 'Error al eliminar la publicación. Por favor, intenta de nuevo',
+          });
         },
       });
     }

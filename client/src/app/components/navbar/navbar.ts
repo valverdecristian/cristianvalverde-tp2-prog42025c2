@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
@@ -14,6 +14,11 @@ export class Navbar implements OnInit {
   get estaLogueado() {
     return this.authService.estaLogueadoSignal;
   }
+
+  esAdministrador = computed(() => {
+    const usuario = this.authService.obtenerUsuario();
+    return usuario?.perfil === 'administrador';
+  });
 
   constructor(public authService: AuthService, private sessionTimer: SessionTimerService) {}
 

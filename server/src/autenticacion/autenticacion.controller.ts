@@ -34,14 +34,10 @@ export class AutenticacionController {
 
     try {
       if (file) {
-        console.log('Subiendo imagen a Supabase...', { nombre: file.originalname, tamaño: file.size });
         imagenUrl = await this.supabaseService.uploadImage(file, 'avatars');
-        console.log('Imagen subida exitosamente:', imagenUrl);
       }
 
-      console.log('Registrando usuario...', { email: registroDto.email, imagenUrl });
       const nuevoUsuario = await this.autenticacionService.registro(registroDto, imagenUrl);
-      console.log('Usuario registrado exitosamente:', nuevoUsuario.usuario._id);
 
       return {
         statusCode: HttpStatus.CREATED,

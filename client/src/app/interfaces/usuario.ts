@@ -8,7 +8,7 @@ export interface Usuario {
   descripcion: string;
   imagen: string;
   perfil: string;
+  activo: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
-

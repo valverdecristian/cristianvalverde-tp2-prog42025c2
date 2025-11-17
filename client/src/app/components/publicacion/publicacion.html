@@ -3,7 +3,11 @@
     <div class="autor-info">
       <div class="avatar-clickeable" (click)="verPerfil(publicacion().autor.username, $event)">
         @if (publicacion().autor.imagen) {
-        <img [src]="getImagenUrl(publicacion().autor.imagen)" [alt]="publicacion().autor.username" class="avatar"/>
+        <img
+          [src]="getImagenUrl(publicacion().autor.imagen)"
+          [alt]="publicacion().autor.username"
+          class="avatar"
+        />
         } @else {
         <div class="avatar-placeholder">
           {{ publicacion().autor.username.charAt(0).toUpperCase() }}
@@ -12,7 +16,10 @@
       </div>
 
       <div class="autor-datos">
-        <strong class="username-clickeable" (click)="verPerfil(publicacion().autor.username, $event)">
+        <strong
+          class="username-clickeable"
+          (click)="verPerfil(publicacion().autor.username, $event)"
+        >
           {{ publicacion().autor.username }}
         </strong>
         @if (publicacion().autor.nombre && publicacion().autor.apellido) {
@@ -23,7 +30,7 @@
       </div>
     </div>
 
-    @if (esMiPublicacion()) {
+    @if (puedeEliminar()) {
     <button class="btn-eliminar" (click)="eliminar()" title="Eliminar publicación">
       <i class="bi bi-trash"></i>
     </button>
@@ -38,7 +45,12 @@
     } @else {
     <p>{{ publicacion().descripcion | truncarTexto : 200 }}</p>
     } @if (publicacion().imagenUrl) {
-    <img [src]="getImagenUrl(publicacion().imagenUrl)" [alt]="publicacion().titulo" class="publicacion-imagen clickeable" (click)="verDetalle()"/>
+    <img
+      [src]="getImagenUrl(publicacion().imagenUrl)"
+      [alt]="publicacion().titulo"
+      class="publicacion-imagen clickeable"
+      (click)="verDetalle()"
+    />
     }
   </div>
 
@@ -49,7 +61,11 @@
         <span>{{ publicacion().meGustaCount }}</span>
       </button>
 
-      <button class="btn-comentarios" [class.active]="mostrarComentarios()" (click)="toggleComentarios()">
+      <button
+        class="btn-comentarios"
+        [class.active]="mostrarComentarios()"
+        (click)="toggleComentarios()"
+      >
         <i class="bi bi-chat-dots"></i>
         <span>{{ cantidadComentarios() }}</span>
       </button>
@@ -61,6 +77,9 @@
   </div>
 
   @if (mostrarComentarios()) {
-  <app-comentarios [publicacionId]="publicacion()._id" (comentariosActualizados)="actualizarCantidadComentarios($event)"></app-comentarios>
+  <app-comentarios
+    [publicacionId]="publicacion()._id"
+    (comentariosActualizados)="actualizarCantidadComentarios($event)"
+  ></app-comentarios>
   }
 </div>

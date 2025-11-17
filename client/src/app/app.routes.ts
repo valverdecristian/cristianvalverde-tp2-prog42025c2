@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -35,6 +36,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/perfil-usuario/perfil-usuario').then((m) => m.PerfilUsuario),
     canActivate: [authGuard],
+  },
+  {
+    path: 'dashboard/usuarios',
+    loadComponent: () =>
+      import('./pages/dashboard-usuarios/dashboard-usuarios').then((m) => m.DashboardUsuarios),
+    canActivate: [authGuard, adminGuard],
   },
   {
     path: '**',

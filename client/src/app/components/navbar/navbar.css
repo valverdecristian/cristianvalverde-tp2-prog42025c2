@@ -15,3 +15,21 @@
     ),
     linear-gradient(0deg, #ff4444, #ff4444);
 }
+
+.button-admin {
+  background: radial-gradient(
+      65.28% 65.28% at 50% 100%,
+      rgba(255, 152, 0, 0.8) 0%,
+      rgba(255, 152, 0, 0) 100%
+    ),
+    linear-gradient(0deg, #ff9800, #ff9800);
+}
+
+.button-admin:hover {
+  background: radial-gradient(
+      65.28% 65.28% at 50% 100%,
+      rgba(255, 152, 0, 1) 0%,
+      rgba(255, 152, 0, 0.3) 100%
+    ),
+    linear-gradient(0deg, #ffa726, #ffa726);
+}

@@ -60,9 +60,7 @@ export class AutenticacionService {
 
     const usuarioCreado = await this.usuariosService.create(usuarioAInsertar, true);
 
-    const { password, ...usuarioSinPassword } = (
-      usuarioCreado as UsuarioDocument
-    ).toObject();
+    const { password, ...usuarioSinPassword } = (usuarioCreado as UsuarioDocument).toObject();
 
     const token = this.generateToken(
       usuarioSinPassword._id.toString(),
@@ -74,28 +72,22 @@ export class AutenticacionService {
   }
 
   async login(identifier: string, passwordIngresada: string) {
-    const usuario =
-      await this.usuariosService.findByEmailOrUsername(identifier);
+    const usuario = await this.usuariosService.findByEmailOrUsername(identifier);
 
     if (!usuario) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
     if (!usuario.activo) {
-      throw new UnauthorizedException('Tu cuenta ha sido deshabilitada. Contacta al administrador para más información');
+      throw new UnauthorizedException('Un administrador deshabilitó tu cuenta. Contacta al administrador para más información.');
     }
 
-    const isMatch = await this.comparePasswords(
-      passwordIngresada,
-      usuario.password,
-    );
+    const isMatch = await this.comparePasswords(passwordIngresada, usuario.password);
     if (!isMatch) {
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
-    const { password, ...usuarioSinPassword } = (
-      usuario as UsuarioDocument
-    ).toObject();
+    const { password, ...usuarioSinPassword } = (usuario as UsuarioDocument).toObject();
 
     const token = this.generateToken(
       usuarioSinPassword._id.toString(),
