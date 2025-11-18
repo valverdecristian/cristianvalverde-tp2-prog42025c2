@@ -4,6 +4,7 @@ import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { JwtGuard } from 'src/guards/jwt/jwt.guard';
+import { AdminGuard } from 'src/guards/admin/admin.guard';
 import { SupabaseService } from '../supabase/supabase.service';
 
 @Controller('publicaciones')
@@ -21,18 +22,17 @@ export class PublicacionesController {
 
     try {
       if (file) {
-        console.log('Subiendo imagen a Supabase...', { nombre: file.originalname, tamaño: file.size });
-        imagenUrl = await this.supabaseService.uploadImage(file, 'publicaciones');
-        console.log('Imagen subida exitosamente:', imagenUrl);
+        imagenUrl = await this.supabaseService.uploadImage(
+          file,
+          'publicaciones',
+        );
       }
 
       const autorId = createDto.autorId || '';
-      console.log('Creando publicación...', { autorId, imagenUrl });
       const resultado = await this.publicacionesService.create(createDto, autorId, imagenUrl);
-      console.log('Publicación creada exitosamente:', resultado._id);
+      
       return resultado;
     } catch (error) {
-      console.error('Error en crearPublicacion:', error);
       throw error;
     }
   }
@@ -45,6 +45,26 @@ export class PublicacionesController {
     @Query('userId') userId?: string,
   ) {
     return this.publicacionesService.findAll(limit, offset, sortBy, userId);
+  }
+
+  @UseGuards(JwtGuard, AdminGuard)
+  @Get('estadisticas/por-usuario')
+  async obtenerEstadisticasPorUsuario(@Query('dias') dias?: string) {
+    const diasNumero = dias ? parseInt(dias, 10) : undefined;
+    return this.publicacionesService.obtenerEstadisticasPorUsuario(diasNumero);
+  }
+
+  @UseGuards(JwtGuard, AdminGuard)
+  @Get('estadisticas/por-publicacion')
+  async obtenerEstadisticasPorPublicacion(@Query('dias') dias?: string) {
+    const diasNumero = dias ? parseInt(dias, 10) : undefined;
+    return this.publicacionesService.obtenerEstadisticasPorPublicacion(diasNumero);
+  }
+
+  @UseGuards(JwtGuard)
+  @Get('todas')
+  async obtenerTodas() {
+    return this.publicacionesService.obtenerTodas();
   }
 
   @Get(':id')
@@ -69,9 +89,7 @@ export class PublicacionesController {
     const esAdmin = userRole === 'administrador';
 
     if (!esAutor && !esAdmin) {
-      throw new UnauthorizedException(
-        'No tienes permiso para eliminar esta publicación',
-      );
+      throw new UnauthorizedException('No tienes permiso para eliminar esta publicación');
     }
 
     return this.publicacionesService.bajaLogica(id);
@@ -82,7 +100,7 @@ export class PublicacionesController {
   darMeGusta(@Param('id') idPublicacion: string, @Req() req: any) {
     const userId = req.user?.id;
     if (!userId) {
-      throw new UnauthorizedException('Se requiere el ID del usuario.');
+      throw new UnauthorizedException('Se requiere el ID del usuario');
     }
     return this.publicacionesService.darMeGusta(idPublicacion, userId);
   }
@@ -92,7 +110,7 @@ export class PublicacionesController {
   quitarMeGusta(@Param('id') idPublicacion: string, @Req() req: any) {
     const userId = req.user?.id;
     if (!userId) {
-      throw new UnauthorizedException('Se requiere el ID del usuario.');
+      throw new UnauthorizedException('Se requiere el ID del usuario');
     }
     return this.publicacionesService.quitarMeGusta(idPublicacion, userId);
   }

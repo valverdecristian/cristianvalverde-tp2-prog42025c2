@@ -1,0 +1,74 @@
+<div class="dashboard-container">
+  @if (cargando()) {
+  <div class="loading">
+    <i class="bi bi-arrow-clockwise spin"></i>
+    <p>Cargando estadísticas...</p>
+  </div>
+  }
+
+  <!-- Gráfico 1: Publicaciones por Usuario -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <h2>Publicaciones por Usuario</h2>
+      <div class="lapso-selector">
+        <label>Periodo:</label>
+        <select
+          [value]="lapsoPublicaciones()"
+          (change)="lapsoPublicaciones.set($any($event.target).value); cargarGraficoPublicaciones()"
+        >
+          <option value="1dia">Último día</option>
+          <option value="1semana">Última semana</option>
+          <option value="1mes">Último mes</option>
+        </select>
+      </div>
+    </div>
+    <div class="chart-container">
+      <canvas id="chartPublicaciones"></canvas>
+    </div>
+  </div>
+
+  <!-- Gráfico 2: Comentarios en el Tiempo -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <h2>Comentarios en el Tiempo</h2>
+      <div class="lapso-selector">
+        <label>Periodo:</label>
+        <select
+          [value]="lapsoComentarios()"
+          (change)="lapsoComentarios.set($any($event.target).value); cargarGraficoComentarios()"
+        >
+          <option value="1dia">Último día</option>
+          <option value="1semana">Última semana</option>
+          <option value="1mes">Último mes</option>
+        </select>
+      </div>
+    </div>
+    <div class="chart-container">
+      <canvas id="chartComentarios"></canvas>
+    </div>
+  </div>
+
+  <!-- Gráfico 3: Comentarios por Publicación -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <h2>Top Publicaciones con Más Comentarios</h2>
+      <div class="lapso-selector">
+        <label>Periodo:</label>
+        <select
+          [value]="lapsoComentariosPorPublicacion()"
+          (change)="
+            lapsoComentariosPorPublicacion.set($any($event.target).value);
+            cargarGraficoComentariosPorPublicacion()
+          "
+        >
+          <option value="1dia">Último día</option>
+          <option value="1semana">Última semana</option>
+          <option value="1mes">Último mes</option>
+        </select>
+      </div>
+    </div>
+    <div class="chart-container pie-chart">
+      <canvas id="chartComentariosPorPublicacion"></canvas>
+    </div>
+  </div>
+</div>

@@ -18,6 +18,8 @@ export class DashboardUsuarios implements OnInit {
   usuarioForm!: FormGroup;
   enviandoFormulario = signal(false);
   usuarioParaReactivar = signal<Usuario | null>(null);
+  mostrarLoading = signal(false);
+  mensajeLoading = signal('');
 
   usuariosActivos = computed(() => this.usuarios().filter((u) => u.activo));
 
@@ -31,21 +33,34 @@ export class DashboardUsuarios implements OnInit {
   }
 
   inicializarFormulario() {
-    this.usuarioForm = this.fb.group({
-      nombre: ['', [Validators.required, Validators.minLength(2)]],
-      apellido: ['', [Validators.required, Validators.minLength(2)]],
-      email: ['', [Validators.required, Validators.email]],
-      username: ['', [Validators.required, Validators.minLength(3)]],
-      password: ['', [
+    this.usuarioForm = this.fb.group(
+      {
+        nombre: ['', [Validators.required, Validators.minLength(2)]],
+        apellido: ['', [Validators.required, Validators.minLength(2)]],
+        email: ['', [Validators.required, Validators.email]],
+        username: ['', [Validators.required, Validators.minLength(3)]],
+        password: [
+          '',
+          [
             Validators.required,
             Validators.minLength(8),
             Validators.pattern(/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/),
-          ],],
-      fechaNacimiento: ['', [Validators.required]],
-      descripcion: ['', Validators.required],
-      imagen: [null],
-      perfil: ['usuario', [Validators.required]],
-    });
+          ],
+        ],
+        repetirPassword: ['', Validators.required],
+        fechaNacimiento: ['', [Validators.required]],
+        descripcion: ['', Validators.required],
+        imagen: [null],
+        perfil: ['usuario', [Validators.required]],
+      },
+      { validators: this.passwordsCoinciden }
+    );
+  }
+
+  passwordsCoinciden(form: FormGroup) {
+    const pass = form.get('password')?.value;
+    const repetir = form.get('repetirPassword')?.value;
+    return pass === repetir ? null : { noCoinciden: true };
   }
 
   onFileChange(event: any) {
@@ -91,21 +106,23 @@ export class DashboardUsuarios implements OnInit {
 
     const formData = new FormData();
     Object.entries(this.usuarioForm.value).forEach(([key, value]) => {
-      if (value !== null && value !== undefined) {
+      if (key !== 'repetirPassword' && value !== null && value !== undefined) {
         formData.append(key, value as string | Blob);
       }
     });
 
     this.usuariosService.crear(formData).subscribe({
       next: () => {
-        this.modalService.alerta({
-          titulo: 'Éxito',
-          mensaje: 'Usuario creado correctamente',
-        });
-        this.usuarioForm.reset({ perfil: 'usuario' });
-        this.mostrarFormulario.set(false);
-        this.cargarUsuarios();
-        this.enviandoFormulario.set(false);
+        this.mensajeLoading.set('Usuario creado correctamente. Actualizando lista...');
+        this.mostrarLoading.set(true);
+
+        setTimeout(() => {
+          this.mostrarLoading.set(false);
+          this.usuarioForm.reset({ perfil: 'usuario' });
+          this.mostrarFormulario.set(false);
+          this.cargarUsuarios();
+          this.enviandoFormulario.set(false);
+        }, 2000);
       },
       error: (error) => {
         console.error('Error al crear usuario:', error);

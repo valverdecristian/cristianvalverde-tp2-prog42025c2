@@ -48,6 +48,12 @@ export class PublicacionesService {
     );
   }
 
+  obtenerTodas(): Observable<Publicacion[]> {
+    return this.http.get<Publicacion[]>(`${this.apiUrl}/todas`, {
+      headers: this.getHeaders(),
+    });
+  }
+
   obtenerPorId(id: string): Observable<Publicacion> {
     return this.http.get<Publicacion>(`${this.apiUrl}/${id}`);
   }

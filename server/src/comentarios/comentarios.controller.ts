@@ -3,10 +3,24 @@ import { ComentariosService } from './comentarios.service';
 import { CreateComentarioDto } from './dto/create-comentario.dto';
 import { UpdateComentarioDto } from './dto/update-comentario.dto';
 import { JwtGuard } from 'src/guards/jwt/jwt.guard';
+import { AdminGuard } from 'src/guards/admin/admin.guard';
 
 @Controller('comentarios')
 export class ComentariosController {
   constructor(private readonly comentariosService: ComentariosService) {}
+
+  @UseGuards(JwtGuard)
+  @Get()
+  async obtenerTodos() {
+    return await this.comentariosService.obtenerTodos();
+  }
+
+  @UseGuards(JwtGuard, AdminGuard)
+  @Get('estadisticas/timeline')
+  async obtenerEstadisticasTimeline(@Query('dias') dias?: string) {
+    const diasNumero = dias ? parseInt(dias, 10) : undefined;
+    return this.comentariosService.obtenerEstadisticasTimeline(diasNumero);
+  }
 
   @UseGuards(JwtGuard)
   @Post('publicaciones/:publicacionId')
@@ -18,7 +32,7 @@ export class ComentariosController {
     return {
       statusCode: HttpStatus.CREATED,
       message: 'Comentario creado exitosamente',
-      data: comentario
+      data: comentario,
     };
   }
 

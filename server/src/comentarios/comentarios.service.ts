@@ -10,7 +10,11 @@ export class ComentariosService {
   constructor(@InjectModel(Comentario.name) private comentarioModel: Model<ComentarioDocument>) {}
 
   async crear(createDto: CreateComentarioDto, autorId: string, publicacionId: string): Promise<Comentario> {
-    const nuevoComentario = new this.comentarioModel({ texto: createDto.texto, autor: autorId, publicacion: publicacionId });
+    const nuevoComentario = new this.comentarioModel({
+      texto: createDto.texto,
+      autor: autorId,
+      publicacion: publicacionId,
+    });
 
     const comentarioGuardado = await nuevoComentario.save();
 
@@ -26,7 +30,11 @@ export class ComentariosService {
     return comentarioPopulado;
   }
 
-  async listarPorPublicacion(publicacionId: string, limit: number = 3, offset: number = 0): Promise<{ comentarios: Comentario[]; total: number }> {
+  async listarPorPublicacion(
+    publicacionId: string,
+    limit: number = 3,
+    offset: number = 0,
+  ): Promise<{ comentarios: Comentario[]; total: number }> {
     const comentarios = await this.comentarioModel
       .find({ publicacion: publicacionId })
       .sort({ createdAt: -1 }) // Los más recientes primero
@@ -108,5 +116,34 @@ export class ComentariosService {
     return this.comentarioModel
       .countDocuments({ publicacion: publicacionId })
       .exec();
+  }
+
+  async obtenerTodos(): Promise<Comentario[]> {
+    return this.comentarioModel
+      .find()
+      .populate('autor', 'username nombre apellido imagen')
+      .populate('publicacion', '_id titulo')
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  async obtenerEstadisticasTimeline(dias?: number) {
+    const filter: any = {};
+
+    if (dias) {
+      const fechaInicio = new Date();
+      fechaInicio.setDate(fechaInicio.getDate() - dias);
+      filter.createdAt = { $gte: fechaInicio };
+    }
+
+    const comentarios = await this.comentarioModel
+      .find(filter)
+      .select('createdAt publicacion')
+      .populate('publicacion', '_id titulo')
+      .sort({ createdAt: 1 })
+      .lean()
+      .exec();
+
+    return comentarios;
   }
 }

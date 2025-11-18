@@ -1,6 +1,5 @@
 <div class="dashboard-container">
   <div class="dashboard-header">
-    <h1>Gestión de Usuarios</h1>
     <button class="btn-nuevo-usuario" (click)="toggleFormulario()">
       <i
         class="bi"
@@ -56,20 +55,36 @@
             id="password"
             formControlName="password"
             type="password"
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres, una mayúscula y un número"
           />
           @if (usuarioForm.get('password')?.invalid && usuarioForm.get('password')?.touched) {
-          <p class="text-warning">La contraseña debe tener al menos 6 caracteres</p>
+          <p class="text-warning">
+            La contraseña debe tener al menos 8 caracteres, una mayúscula y un número
+          </p>
           }
         </div>
         <div class="form-group w-50">
-          <label for="fechaNacimiento">Fecha de nacimiento</label>
-          <input id="fechaNacimiento" formControlName="fechaNacimiento" type="date" />
-          @if (usuarioForm.get('fechaNacimiento')?.invalid &&
-          usuarioForm.get('fechaNacimiento')?.touched) {
-          <p class="text-warning">La fecha de nacimiento es obligatoria</p>
+          <label for="repetirPassword">Repetir contraseña</label>
+          <input
+            id="repetirPassword"
+            formControlName="repetirPassword"
+            type="password"
+            placeholder="Confirmá tu contraseña"
+          />
+          @if ( usuarioForm.hasError('noCoinciden') && usuarioForm.get('repetirPassword')?.touched )
+          {
+          <p class="text-warning">Las contraseñas no coinciden</p>
           }
         </div>
+      </div>
+
+      <div class="form-group">
+        <label for="fechaNacimiento">Fecha de nacimiento</label>
+        <input id="fechaNacimiento" formControlName="fechaNacimiento" type="date" />
+        @if (usuarioForm.get('fechaNacimiento')?.invalid &&
+        usuarioForm.get('fechaNacimiento')?.touched) {
+        <p class="text-warning">La fecha de nacimiento es obligatoria</p>
+        }
       </div>
 
       <div class="form-group">
@@ -108,6 +123,59 @@
         {{ enviandoFormulario() ? 'Creando...' : 'Crear Usuario' }}
       </button>
     </form>
+  </div>
+  } @if (mostrarLoading()) {
+  <div class="loading-overlay">
+    <div class="loading-container">
+      <div class="box-of-star1">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star2">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star3">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div class="box-of-star4">
+        <div class="star star-position1"></div>
+        <div class="star star-position2"></div>
+        <div class="star star-position3"></div>
+        <div class="star star-position4"></div>
+        <div class="star star-position5"></div>
+        <div class="star star-position6"></div>
+        <div class="star star-position7"></div>
+      </div>
+      <div data-js="astro" class="astronaut">
+        <div class="head"></div>
+        <div class="arm arm-left"></div>
+        <div class="arm arm-right"></div>
+        <div class="body">
+          <div class="panel"></div>
+        </div>
+        <div class="leg leg-left"></div>
+        <div class="leg leg-right"></div>
+        <div class="schoolbag"></div>
+      </div>
+      <p class="loading-text">{{ mensajeLoading() }}</p>
+    </div>
   </div>
   } @if (cargando()) {
   <div class="loading">

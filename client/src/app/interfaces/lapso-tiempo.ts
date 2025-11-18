@@ -1,0 +1,1 @@
+export type LapsoTiempo = '1dia' | '1semana' | '1mes';

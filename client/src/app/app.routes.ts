@@ -44,6 +44,12 @@ export const routes: Routes = [
     canActivate: [authGuard, adminGuard],
   },
   {
+    path: 'dashboard/estadisticas',
+    loadComponent: () =>
+      import('./pages/dashboard-estadisticas/dashboard-estadisticas').then((m) => m.DashboardEstadisticas),
+    canActivate: [authGuard, adminGuard],
+  },
+  {
     path: '**',
     redirectTo: '',
     pathMatch: 'full',

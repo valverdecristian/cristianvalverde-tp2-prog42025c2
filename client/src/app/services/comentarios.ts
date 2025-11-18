@@ -53,4 +53,10 @@ export class ComentariosService {
       headers: this.getHeaders(),
     });
   }
+
+  obtenerTodos(): Observable<any[]> {
+    return this.http.get<any[]>(this.apiUrl, {
+      headers: this.getHeaders(),
+    });
+  }
 }

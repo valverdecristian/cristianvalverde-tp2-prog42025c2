@@ -6,10 +6,9 @@ import { CreatePublicacionDto } from './dto/create-publicacion.dto';
 
 @Injectable()
 export class PublicacionesService {
-  
-  constructor( @InjectModel(Publicacion.name) private publicacionModel: Model<PublicacionDocument>) {}
+  constructor(@InjectModel(Publicacion.name) private publicacionModel: Model<PublicacionDocument>) {}
 
-  async create(createDto: CreatePublicacionDto, autorId: string, imagenUrl?: string ) {
+  async create(createDto: CreatePublicacionDto, autorId: string, imagenUrl?: string) {
     const nuevaPublicacion = new this.publicacionModel({
       ...createDto,
       autor: autorId,
@@ -20,7 +19,7 @@ export class PublicacionesService {
     return nuevaPublicacion.save();
   }
 
-  async findAll(limit: number, offset: number, sortBy: string, userId?: string ) {
+  async findAll(limit: number, offset: number, sortBy: string, userId?: string) {
     const filter: any = { estado: 'activo' };
     if (userId) {
       filter.autor = userId;
@@ -38,6 +37,14 @@ export class PublicacionesService {
       .sort(sortOptions)
       .skip(offset)
       .limit(limit)
+      .populate('autor', 'username imagen nombre apellido')
+      .exec();
+  }
+
+  async obtenerTodas() {
+    return this.publicacionModel
+      .find({ estado: 'activo' })
+      .sort({ createdAt: -1 })
       .populate('autor', 'username imagen nombre apellido')
       .exec();
   }
@@ -104,9 +111,7 @@ export class PublicacionesService {
       throw new NotFoundException('Publicación no encontrada');
     }
 
-    const tieneLike = publicacion.meGusta.some(
-      (id) => id.toString() === userId.toString(),
-    );
+    const tieneLike = publicacion.meGusta.some((id) => id.toString() === userId.toString());
 
     if (!tieneLike) {
       return publicacion;
@@ -122,5 +127,65 @@ export class PublicacionesService {
         { new: true },
       )
       .populate('autor', 'username imagen nombre apellido');
+  }
+
+  async obtenerEstadisticasPorUsuario(dias?: number) {
+    const filter: any = { estado: 'activo' };
+
+    if (dias) {
+      const fechaInicio = new Date();
+      fechaInicio.setDate(fechaInicio.getDate() - dias);
+      filter.createdAt = { $gte: fechaInicio };
+    }
+
+    const estadisticas = await this.publicacionModel.aggregate([
+      { $match: filter },
+      {
+        $group: {
+          _id: '$autor',
+          totalPublicaciones: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: 'usuarios',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'usuario',
+        },
+      },
+      { $unwind: '$usuario' },
+      {
+        $project: {
+          _id: 0,
+          username: '$usuario.username',
+          nombre: '$usuario.nombre',
+          apellido: '$usuario.apellido',
+          totalPublicaciones: 1,
+        },
+      },
+      { $sort: { totalPublicaciones: -1 } },
+    ]);
+
+    return estadisticas;
+  }
+
+  async obtenerEstadisticasPorPublicacion(dias?: number) {
+    const filter: any = { estado: 'activo' };
+
+    if (dias) {
+      const fechaInicio = new Date();
+      fechaInicio.setDate(fechaInicio.getDate() - dias);
+      filter.createdAt = { $gte: fechaInicio };
+    }
+
+    const publicaciones = await this.publicacionModel
+      .find(filter)
+      .populate('autor', 'username')
+      .select('titulo createdAt')
+      .lean()
+      .exec();
+
+    return publicaciones;
   }
 }

@@ -1,0 +1,136 @@
+.dashboard-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.dashboard-header {
+  margin-bottom: 2rem;
+}
+
+.chart-section {
+  background: linear-gradient(135deg, rgba(122, 90, 248, 0.1) 0%, rgba(64, 201, 255, 0.1) 100%);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.chart-header h2 {
+  font-size: 1.5rem;
+  color: #fff;
+  margin: 0;
+}
+
+.lapso-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lapso-selector label {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.lapso-selector select {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.lapso-selector select:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(122, 90, 248, 0.5);
+}
+
+.lapso-selector select:focus {
+  outline: none;
+  border-color: #7a5af8;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.lapso-selector select option {
+  background: #212121;
+  color: #fff;
+}
+
+.chart-container {
+  position: relative;
+  height: 400px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.chart-container.pie-chart {
+  height: 500px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  color: #fff;
+}
+
+.loading i {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #7a5af8;
+}
+
+.loading p {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 1rem;
+  }
+
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chart-container {
+    height: 300px;
+  }
+
+  .chart-container.pie-chart {
+    height: 400px;
+  }
+}
