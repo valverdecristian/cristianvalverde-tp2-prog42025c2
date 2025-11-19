@@ -6,10 +6,11 @@ import { PublicacionComponent } from '../../components/publicacion/publicacion';
 import { ModalService } from '../../services/modal.service';
 import { AuthService } from '../../services/auth.service';
 import { environment } from '../../../environments/environment';
+import { FormErrorDirective } from '../../directives/form-error.directive';
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [CommonModule, PublicacionComponent, ReactiveFormsModule],
+  imports: [CommonModule, PublicacionComponent, ReactiveFormsModule, FormErrorDirective],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css',
 })

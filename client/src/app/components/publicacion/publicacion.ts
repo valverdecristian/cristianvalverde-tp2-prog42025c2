@@ -10,10 +10,11 @@ import { ComentariosService } from '../../services/comentarios';
 import { ComentariosComponent } from '../comentarios/comentarios';
 import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo.pipe';
 import { TruncarTextoPipe } from '../../pipes/truncar-texto.pipe';
+import { YellowHighlightDirective } from '../../directives/yellow-highlight.directive';
 
 @Component({
   selector: 'app-publicacion',
-  imports: [CommonModule, ComentariosComponent, TiempoRelativoPipe, TruncarTextoPipe],
+  imports: [ CommonModule, ComentariosComponent, TiempoRelativoPipe, TruncarTextoPipe, YellowHighlightDirective],
   templateUrl: './publicacion.html',
   styleUrl: './publicacion.css',
 })
@@ -45,8 +46,8 @@ export class PublicacionComponent implements OnInit {
     return this.publicacion().meGusta.some((id) => id.toString() === usuario._id.toString());
   });
 
-  constructor(private publicacionesService: PublicacionesService, private authService: AuthService,
-    private modalService: ModalService, private comentariosService: ComentariosService, private router: Router) {}
+  constructor(private publicacionesService: PublicacionesService, private authService: AuthService, private modalService: ModalService,
+    private comentariosService: ComentariosService, private router: Router) {}
 
   ngOnInit() {
     this.comentariosService.contarPorPublicacion(this.publicacion()._id).subscribe({

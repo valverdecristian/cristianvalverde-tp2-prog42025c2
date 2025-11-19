@@ -4,10 +4,11 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { UsuariosService } from '../../services/usuarios';
 import { ModalService } from '../../services/modal.service';
 import { Usuario } from '../../interfaces/usuario';
+import { FormErrorDirective } from '../../directives/form-error.directive';
 
 @Component({
   selector: 'app-dashboard-usuarios',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormErrorDirective],
   templateUrl: './dashboard-usuarios.html',
   styleUrl: './dashboard-usuarios.css',
 })
@@ -89,6 +90,13 @@ export class DashboardUsuarios implements OnInit {
   toggleFormulario() {
     this.mostrarFormulario.set(!this.mostrarFormulario());
     if (!this.mostrarFormulario()) {
+      this.usuarioForm.reset({ perfil: 'usuario' });
+    }
+  }
+
+  cerrarFormulario() {
+    if (this.mostrarFormulario()) {
+      this.mostrarFormulario.set(false);
       this.usuarioForm.reset({ perfil: 'usuario' });
     }
   }
