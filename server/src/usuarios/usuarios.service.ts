@@ -16,6 +16,11 @@ export class UsuariosService {
       throw new ConflictException('El email o username ya están registrados');
     }
 
+    const usernameExistente = await this.findByUsername(createUsuarioDto.username);
+    if (usernameExistente && usernameExistente.email !== createUsuarioDto.email) {
+        throw new ConflictException('El username ya está ocupado');
+    }
+
     let password = createUsuarioDto.password;
     if (!esHasheado) {
       password = await bcrypt.hash(createUsuarioDto.password, 10);
@@ -69,10 +74,14 @@ export class UsuariosService {
       throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
     }
 
-    return await this.usuarioModel.updateOne(
-      { _id: id },
-      { $set: updateUsuarioDto },
-    );
+    if (updateUsuarioDto.password) {
+        updateUsuarioDto.password = await bcrypt.hash(updateUsuarioDto.password, 10);
+    }
+
+    return await this.usuarioModel
+        .findByIdAndUpdate(id, { $set: updateUsuarioDto }, { new: true })
+        .select('-password')
+        .exec();
   }
 
   async remove(id: string) {
@@ -86,37 +95,33 @@ export class UsuariosService {
 
   async baja(id: string) {
     const usuario = await this.usuarioModel.findById(id);
-    if (!usuario) {
-      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
-    }
+    if (!usuario) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+    
+    if (!usuario.activo) throw new ConflictException('El usuario ya está deshabilitado');
 
-    if (!usuario.activo) {
-      throw new ConflictException('El usuario ya está deshabilitado');
-    }
-
-    await this.usuarioModel.updateOne({ _id: id }, { $set: { activo: false } });
+    const usuarioActualizado = await this.usuarioModel
+        .findByIdAndUpdate(id, { activo: false }, { new: true })
+        .select('-password');
 
     return {
       message: `Usuario ${usuario.username} ha sido deshabilitado exitosamente`,
-      usuario: { id: usuario._id, username: usuario.username, activo: false },
+      usuario: usuarioActualizado,
     };
   }
 
   async alta(id: string) {
     const usuario = await this.usuarioModel.findById(id);
-    if (!usuario) {
-      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
-    }
+    if (!usuario) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
 
-    if (usuario.activo) {
-      throw new ConflictException('El usuario ya está habilitado');
-    }
+    if (usuario.activo) throw new ConflictException('El usuario ya está habilitado');
 
-    await this.usuarioModel.updateOne({ _id: id }, { $set: { activo: true } });
+    const usuarioActualizado = await this.usuarioModel
+        .findByIdAndUpdate(id, { activo: true }, { new: true })
+        .select('-password');
 
     return {
       message: `Usuario ${usuario.username} ha sido rehabilitado exitosamente`,
-      usuario: { id: usuario._id, username: usuario.username, activo: true },
+      usuario: usuarioActualizado,
     };
   }
 }

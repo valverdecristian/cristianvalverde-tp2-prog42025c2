@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Auth } from '../../services/auth';
+import { AuthApiService } from '../../services/auth-api.service';
 import { AuthService } from '../../services/auth.service';
 import { SessionTimerService } from '../../services/session-timer.service';
 import { FormErrorDirective } from '../../directives/form-error.directive';
@@ -20,8 +20,13 @@ export class Login {
   cargando: boolean = false;
   mostrarPassword = signal(false);
 
-  constructor(private fb: FormBuilder, private authService: Auth, private authStateService: AuthService,
-    private router: Router, private sessionTimer: SessionTimerService) {}
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthApiService,
+    private authStateService: AuthService,
+    private router: Router,
+    private sessionTimer: SessionTimerService
+  ) {}
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({

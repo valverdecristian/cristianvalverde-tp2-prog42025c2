@@ -19,6 +19,12 @@ export class UsuariosService {
     });
   }
 
+  obtenerPerfil(): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.apiUrl}/perfil`, {
+      headers: this.getHeaders(),
+    });
+  }
+
   obtenerPorId(id: string): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.apiUrl}/${id}`, {
       headers: this.getHeaders(),
@@ -31,22 +37,13 @@ export class UsuariosService {
     });
   }
 
-  obtenerActual(): Observable<Usuario> {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      throw new Error('No hay token disponible');
-    }
-    return this.http.get<Usuario>(`${this.apiUrl}/me`, {
-      headers: this.getHeaders(),
-    });
-  }
-
   listarTodos(): Observable<Usuario[]> {
     return this.http.get<Usuario[]>(this.apiUrl, {
       headers: this.getHeaders(),
     });
   }
 
+  // TODO: necesario para el administrador
   crear(usuario: any): Observable<any> {
     return this.http.post(this.apiUrl, usuario, {
       headers: this.getHeaders(),
@@ -60,12 +57,8 @@ export class UsuariosService {
   }
 
   habilitarUsuario(id: string): Observable<any> {
-    return this.http.post(
-      `${this.apiUrl}/${id}/alta`,
-      {},
-      {
+    return this.http.post(`${this.apiUrl}/${id}/alta`, {}, {
         headers: this.getHeaders(),
-      }
-    );
+    });
   }
 }

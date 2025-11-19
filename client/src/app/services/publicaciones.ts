@@ -59,12 +59,6 @@ export class PublicacionesService {
   }
 
   crear(formData: FormData): Observable<Publicacion> {
-    const usuarioStr = localStorage.getItem('usuario');
-    if (usuarioStr) {
-      const usuario = JSON.parse(usuarioStr);
-      formData.append('autorId', usuario._id);
-    }
-
     return this.http
       .post<Publicacion>(this.apiUrl, formData, {
         headers: this.getHeaders(),
@@ -89,19 +83,12 @@ export class PublicacionesService {
   }
 
   darMeGusta(id: string): Observable<Publicacion> {
-    const usuarioStr = localStorage.getItem('usuario');
-    if (!usuarioStr) {
-      throw new Error('Usuario no autenticado');
-    }
-    const usuario = JSON.parse(usuarioStr);
-
     return this.http
       .post<Publicacion>(
         `${this.apiUrl}/${id}/like`,
         {},
         {
           headers: this.getHeaders(),
-          params: { userId: usuario._id },
         }
       )
       .pipe(
@@ -112,16 +99,9 @@ export class PublicacionesService {
   }
 
   quitarMeGusta(id: string): Observable<Publicacion> {
-    const usuarioStr = localStorage.getItem('usuario');
-    if (!usuarioStr) {
-      throw new Error('Usuario no autenticado');
-    }
-    const usuario = JSON.parse(usuarioStr);
-
     return this.http
       .delete<Publicacion>(`${this.apiUrl}/${id}/like`, {
         headers: this.getHeaders(),
-        params: { userId: usuario._id },
       })
       .pipe(
         tap((publicacionActualizada) => {

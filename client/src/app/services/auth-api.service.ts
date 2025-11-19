@@ -7,22 +7,23 @@ import { LoginResponse } from '../interfaces/login-response';
 @Injectable({
   providedIn: 'root',
 })
-export class Auth {
+export class AuthApiService {
+  private apiUrl = `${environment.apiUrl}/autenticacion`;
   constructor(private http: HttpClient) {}
 
   login(data: { identifier: string; password: string }) {
-    return this.http.post<LoginResponse>(`${environment.apiUrl}/autenticacion/login`, data);
+    return this.http.post<LoginResponse>(`${this.apiUrl}/login`, data);
   }
 
   registro(formData: FormData) {
-    return this.http.post<AuthResponse>(`${environment.apiUrl}/autenticacion/registro`, formData);
+    return this.http.post<AuthResponse>(`${this.apiUrl}/registro`, formData);
   }
 
   autorizar(token: string) {
-    return this.http.post<AuthResponse>(`${environment.apiUrl}/autenticacion/autorizar`, { token });
+    return this.http.post<AuthResponse>(`${this.apiUrl}/autorizar`, { token });
   }
 
   refrescar(token: string) {
-    return this.http.post<LoginResponse>(`${environment.apiUrl}/autenticacion/refrescar`, { token });
+    return this.http.post<LoginResponse>(`${this.apiUrl}/refrescar`, { token });
   }
 }

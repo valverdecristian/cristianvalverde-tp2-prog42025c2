@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Auth } from './auth';
+import { AuthApiService } from './auth-api.service';
 import { AuthService } from './auth.service';
 import { ModalService } from './modal.service';
 
@@ -11,7 +11,11 @@ export class SessionTimerService {
   private tiempoRestante = signal<number>(0);
   private modalMostrado = false;
 
-  constructor(private auth: Auth, private authService: AuthService, private modalService: ModalService) {}
+  constructor(
+    private auth: AuthApiService,
+    private authService: AuthService,
+    private modalService: ModalService
+  ) {}
 
   iniciarContador(): void {
     this.detenerContador();
@@ -48,7 +52,7 @@ export class SessionTimerService {
         titulo: 'Sesión por expirar',
         mensaje: 'Tu sesión expirará en 1 minuto. ¿Deseas extender tu sesión?',
         textoConfirmar: 'Sí, extender',
-        textoCancelar: 'No'
+        textoCancelar: 'No',
       })
       .then((confirmado) => {
         if (confirmado) {
