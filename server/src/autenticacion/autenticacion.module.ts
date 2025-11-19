@@ -1,11 +1,11 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AutenticacionService } from './autenticacion.service';
 import { AutenticacionController } from './autenticacion.controller';
 import { UsuariosModule } from 'src/usuarios/usuarios.module';
 import { SupabaseModule } from 'src/supabase/supabase.module';
 
 @Module({
-  imports: [UsuariosModule, SupabaseModule],
+  imports: [forwardRef(() => UsuariosModule), SupabaseModule],
   controllers: [AutenticacionController],
   providers: [AutenticacionService],
   exports: [AutenticacionService],

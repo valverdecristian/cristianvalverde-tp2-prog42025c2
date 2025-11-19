@@ -4,6 +4,7 @@ import { ComentariosService } from './comentarios.service';
 import { ComentariosController } from './comentarios.controller';
 import { Comentario, ComentarioSchema } from './entities/comentario.entity';
 import { PublicacionesModule } from 'src/publicaciones/publicaciones.module';
+import { AutenticacionModule } from 'src/autenticacion/autenticacion.module';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { PublicacionesModule } from 'src/publicaciones/publicaciones.module';
       { name: Comentario.name, schema: ComentarioSchema },
     ]),
     PublicacionesModule,
+    AutenticacionModule,
   ],
   controllers: [ComentariosController],
   providers: [ComentariosService],

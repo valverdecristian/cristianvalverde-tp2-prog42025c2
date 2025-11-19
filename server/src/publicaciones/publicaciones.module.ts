@@ -4,6 +4,7 @@ import { PublicacionesController } from './publicaciones.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Publicacion, PublicacionSchema } from './entities/publicacion.entity';
 import { SupabaseModule } from 'src/supabase/supabase.module';
+import { AutenticacionModule } from 'src/autenticacion/autenticacion.module';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { SupabaseModule } from 'src/supabase/supabase.module';
       { name: Publicacion.name, schema: PublicacionSchema },
     ]),
     SupabaseModule,
+    AutenticacionModule,
   ],
   controllers: [PublicacionesController],
   providers: [PublicacionesService],
