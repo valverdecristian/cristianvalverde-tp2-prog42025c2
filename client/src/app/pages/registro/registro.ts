@@ -1,6 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Auth } from '../../services/auth-api.service';
+import { AuthApiService } from '../../services/auth-api.service';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -21,7 +21,7 @@ export class Registro implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private authService: Auth,
+    private authService: AuthApiService,
     private authStateService: AuthService,
     private router: Router
   ) {}

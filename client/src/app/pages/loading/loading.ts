@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Auth } from '../../services/auth-api.service';
+import { AuthApiService } from '../../services/auth-api.service';
 import { AuthService } from '../../services/auth.service';
 import { SessionTimerService } from '../../services/session-timer.service';
 
@@ -12,7 +12,7 @@ import { SessionTimerService } from '../../services/session-timer.service';
 })
 export class Loading implements OnInit {
   constructor(
-    private authService: Auth,
+    private authService: AuthApiService,
     private authStateService: AuthService,
     private router: Router,
     private sessionTimer: SessionTimerService
