@@ -1,23 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 @Injectable()
 export class SupabaseService {
-  private supabase: SupabaseClient<any, 'public', any>;
-  private bucketName = 'red-social-imagenes';
+  private supabase: SupabaseClient;
+  private readonly bucketName = 'red-social-imagenes';
+  private readonly logger = new Logger(SupabaseService.name);
 
-  constructor() {
-    const supabaseUrl =
-      process.env.SUPABASE_URL || 'https://wtjylfdfdwowzzvunlpa.supabase.co';
-    const supabaseKey =
-      process.env.SUPABASE_KEY ||
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind0anlsZmRmZHdvd3p6dnVubHBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTI4MDI0ODMsImV4cCI6MjA2ODM3ODQ4M30.fqCZIiw9N8PMjyCKCH1378bztIChdLfisXbEzbIkEfE';
-
-    if (!supabaseUrl || !supabaseKey) {
-      throw new Error(
-        'Faltan las credenciales de Supabase (SUPABASE_URL o SUPABASE_KEY)',
-      );
-    }
+  constructor(private readonly configService: ConfigService) {
+    const supabaseUrl = this.configService.getOrThrow<string>('SUPABASE_URL');
+    const supabaseKey = this.configService.getOrThrow<string>('SUPABASE_KEY');
 
     this.supabase = createClient(supabaseUrl, supabaseKey);
   }
@@ -26,35 +19,49 @@ export class SupabaseService {
     file: Express.Multer.File,
     folder: 'avatars' | 'publicaciones',
   ): Promise<string> {
-    const fileExtension = file.originalname.split('.').pop();
-    const uniqueFileName = `${folder}/${Date.now()}.${fileExtension}`;
-
-    const { data, error } = await this.supabase.storage
-      .from(this.bucketName)
-      .upload(uniqueFileName, file.buffer, {
-        contentType: file.mimetype,
-        upsert: false,
-      });
-
-    if (error) {
-      throw new Error(`Error al subir imagen a Supabase: ${error.message}`);
+    if (!file || !file.buffer) {
+      throw new InternalServerErrorException('Archivo no válido o corrupto');
     }
 
-    const { data: publicUrlData } = this.supabase.storage
-      .from(this.bucketName)
-      .getPublicUrl(data.path);
+    const fileExtension = file.originalname.split('.').pop();
+    const uniqueFileName = `${folder}/${Date.now()}-${Math.round(Math.random() * 1e9)}.${fileExtension}`;
 
-    return publicUrlData.publicUrl;
+    try {
+      const { data, error } = await this.supabase.storage
+        .from(this.bucketName)
+        .upload(uniqueFileName, file.buffer, {
+          contentType: file.mimetype,
+          upsert: false,
+        });
+
+      if (error) {
+        this.logger.error(`Error Supabase Upload: ${error.message}`);
+        throw new InternalServerErrorException('No se pudo subir la imagen a la nube');
+      }
+
+      const { data: publicUrlData } = this.supabase.storage
+        .from(this.bucketName)
+        .getPublicUrl(data.path);
+
+      return publicUrlData.publicUrl;
+
+    } catch (error) {
+      this.logger.error(`Error inesperado al subir imagen: ${error}`);
+      throw new InternalServerErrorException('Error al procesar la subida de imagen');
+    }
   }
 
   async deleteImage(imageUrl: string): Promise<void> {
+    if (!imageUrl) return;
+
     try {
       const url = new URL(imageUrl);
       const pathParts = url.pathname.split('/');
       const bucketIndex = pathParts.indexOf(this.bucketName);
 
       if (bucketIndex === -1) {
-        throw new Error('URL de imagen no válida');
+        this.logger.warn(`Intentando borrar imagen de URL desconocida: ${imageUrl}`);
+        return;
       }
 
       const filePath = pathParts.slice(bucketIndex + 1).join('/');
@@ -64,10 +71,12 @@ export class SupabaseService {
         .remove([filePath]);
 
       if (error) {
-        console.error('Error al eliminar imagen de Supabase:', error);
+        this.logger.error(`Error Supabase Delete: ${error.message}`);
+      } else {
+        this.logger.log(`Imagen eliminada correctamente: ${filePath}`);
       }
     } catch (error) {
-      console.error('Error al procesar URL de imagen:', error);
+      this.logger.error(`Error al procesar URL de imagen para borrar: ${error}`);
     }
   }
 }

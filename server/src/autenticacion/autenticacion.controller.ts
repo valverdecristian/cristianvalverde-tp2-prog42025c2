@@ -6,6 +6,7 @@ import { AutenticacionService } from './autenticacion.service';
 import { CreateUsuarioDto } from '../usuarios/dto/create-usuario.dto';
 import { LoginDto } from './dto/login.dto';
 import { SupabaseService } from '../supabase/supabase.service';
+import { TokenDto } from './dto/token.dto';
 
 @Controller('autenticacion')
 export class AutenticacionController {
@@ -32,7 +33,6 @@ export class AutenticacionController {
   async registro(@Body() registroDto: CreateUsuarioDto, @UploadedFile() file?: Express.Multer.File) {
     let imagenUrl: string | undefined;
 
-    try {
       if (file) {
         imagenUrl = await this.supabaseService.uploadImage(file, 'avatars');
       }
@@ -44,10 +44,6 @@ export class AutenticacionController {
         message: 'Usuario registrado correctamente',
         data: nuevoUsuario,
       };
-    } catch (error) {
-      console.error('Error en registro:', error);
-      throw error;
-    }
   }
 
   @Post('login')
@@ -64,41 +60,29 @@ export class AutenticacionController {
 
   @Post('autorizar')
   @HttpCode(HttpStatus.OK)
-  async autorizar(@Body('token') token: string) {
-    if (!token) {
-      throw new BadRequestException('Token no proporcionado');
-    }
+  async autorizar(@Body() tokenDto: TokenDto) {
+    if (!tokenDto.token) throw new BadRequestException('Token no proporcionado');
 
-    try {
-      const usuario = await this.autenticacionService.autorizar(token);
+    const usuario = await this.autenticacionService.autorizar(tokenDto.token);
 
-      return {
-        statusCode: HttpStatus.OK,
-        message: 'Token válido',
-        data: usuario
-      };
-    } catch (error) {
-      throw new UnauthorizedException('Token inválido o expirado');
-    }
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Token válido',
+      data: usuario
+    };
   }
 
   @Post('refrescar')
   @HttpCode(HttpStatus.OK)
-  async refrescar(@Body('token') token: string) {
-    if (!token) {
-      throw new BadRequestException('Token no proporcionado');
-    }
+  async refrescar(@Body() tokenDto: TokenDto) {
+    if (!tokenDto.token) throw new BadRequestException('Token no proporcionado');
 
-    try {
-      const resultado = await this.autenticacionService.refrescar(token);
+    const resultado = await this.autenticacionService.refrescar(tokenDto.token);
 
-      return {
-        statusCode: HttpStatus.OK,
-        message: 'Token refrescado exitosamente',
-        data: resultado
-      };
-    } catch (error) {
-      throw new UnauthorizedException('Token inválido o expirado');
-    }
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Token refrescado exitosamente',
+      data: resultado
+    };
   }
 }

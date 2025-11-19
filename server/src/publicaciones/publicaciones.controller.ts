@@ -11,24 +11,26 @@ import { SupabaseService } from '../supabase/supabase.service';
 export class PublicacionesController {
   constructor(private readonly publicacionesService: PublicacionesService, private readonly supabaseService: SupabaseService) {}
 
+  @UseGuards(JwtGuard)
   @Post()
   @UseInterceptors(
     FileInterceptor('imagen', {
       storage: memoryStorage(),
     }),
   )
-  async crearPublicacion(@Body() createDto: CreatePublicacionDto & { autorId?: string }, @UploadedFile() file: Express.Multer.File) {
+  async crearPublicacion(@Body() createDto: CreatePublicacionDto, @UploadedFile() file: Express.Multer.File, @Req() req: any) {
     let imagenUrl: string | undefined;
+
+    if (!req.user || !req.user.id) {
+        throw new UnauthorizedException('Usuario no identificado');
+    }
 
     try {
       if (file) {
-        imagenUrl = await this.supabaseService.uploadImage(
-          file,
-          'publicaciones',
-        );
+        imagenUrl = await this.supabaseService.uploadImage(file, 'publicaciones');
       }
 
-      const autorId = createDto.autorId || '';
+      const autorId = req.user.id;
       const resultado = await this.publicacionesService.create(createDto, autorId, imagenUrl);
       
       return resultado;
@@ -84,7 +86,8 @@ export class PublicacionesController {
       throw new UnauthorizedException('Se requiere el ID del usuario');
     }
 
-    const autorId = (publicacion.autor as any)._id.toString();
+    const autor = publicacion.autor as any;
+    const autorId = autor._id ? autor._id.toString() : autor.toString();
     const esAutor = autorId === userId;
     const esAdmin = userRole === 'administrador';
 

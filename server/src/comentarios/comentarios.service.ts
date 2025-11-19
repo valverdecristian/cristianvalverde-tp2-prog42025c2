@@ -4,10 +4,12 @@ import { Model } from 'mongoose';
 import { Comentario, ComentarioDocument } from './entities/comentario.entity';
 import { CreateComentarioDto } from './dto/create-comentario.dto';
 import { UpdateComentarioDto } from './dto/update-comentario.dto';
+import { PublicacionesService } from 'src/publicaciones/publicaciones.service';
 
 @Injectable()
 export class ComentariosService {
-  constructor(@InjectModel(Comentario.name) private comentarioModel: Model<ComentarioDocument>) {}
+  constructor(@InjectModel(Comentario.name) private comentarioModel: Model<ComentarioDocument>,
+    private readonly publicacionesService: PublicacionesService) {}
 
   async crear(createDto: CreateComentarioDto, autorId: string, publicacionId: string): Promise<Comentario> {
     const nuevoComentario = new this.comentarioModel({
@@ -17,6 +19,11 @@ export class ComentariosService {
     });
 
     const comentarioGuardado = await nuevoComentario.save();
+
+    await this.publicacionesService.agregarComentario(
+      publicacionId,
+      comentarioGuardado._id.toString()
+    );
 
     const comentarioPopulado = await this.comentarioModel
       .findById(comentarioGuardado._id)
@@ -110,6 +117,8 @@ export class ComentariosService {
     }
 
     await this.comentarioModel.findByIdAndDelete(id).exec();
+
+    await this.publicacionesService.eliminarComentario(comentario.publicacion.toString(), id);
   }
 
   async contarPorPublicacion(publicacionId: string): Promise<number> {

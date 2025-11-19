@@ -4,6 +4,7 @@ import * as jwt from 'jsonwebtoken';
 import { UsuariosService } from 'src/usuarios/usuarios.service';
 import { UsuarioDocument } from 'src/usuarios/entities/usuario.entity';
 import { CreateUsuarioDto } from 'src/usuarios/dto/create-usuario.dto';
+import { JwtPayload } from './interfaces/jwt-payload.interface';
 
 @Injectable()
 export class AutenticacionService {
@@ -33,9 +34,9 @@ export class AutenticacionService {
     });
   }
 
-  verificarToken(token: string): any {
+  verificarToken(token: string): JwtPayload {
     try {
-      return jwt.verify(token, this.JWT_SECRET);
+      return jwt.verify(token, this.JWT_SECRET) as JwtPayload;
     } catch (error) {
       throw new UnauthorizedException('Token inválido o expirado');
     }

@@ -3,12 +3,14 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ComentariosService } from './comentarios.service';
 import { ComentariosController } from './comentarios.controller';
 import { Comentario, ComentarioSchema } from './entities/comentario.entity';
+import { PublicacionesModule } from 'src/publicaciones/publicaciones.module';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Comentario.name, schema: ComentarioSchema },
     ]),
+    PublicacionesModule,
   ],
   controllers: [ComentariosController],
   providers: [ComentariosService],

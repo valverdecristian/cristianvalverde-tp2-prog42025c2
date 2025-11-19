@@ -15,6 +15,9 @@ export class PublicacionesService {
       imagenUrl: imagenUrl,
       estado: 'activo',
       meGusta: [],
+      meGustaCount: 0,
+      comentarios: [],
+      comentariosCount: 0,
     });
     return nuevaPublicacion.save();
   }
@@ -187,5 +190,25 @@ export class PublicacionesService {
       .exec();
 
     return publicaciones;
+  }
+
+  async agregarComentario(idPublicacion: string, idComentario: string) {
+    return this.publicacionModel.findByIdAndUpdate(
+      idPublicacion,
+      {
+        $push: { comentarios: idComentario },
+        $inc: { comentariosCount: 1 },
+      },
+    );
+  }
+
+  async eliminarComentario(idPublicacion: string, idComentario: string) {
+    return this.publicacionModel.findByIdAndUpdate(
+      idPublicacion,
+      {
+        $pull: { comentarios: idComentario },
+        $inc: { comentariosCount: -1 },
+      },
+    );
   }
 }

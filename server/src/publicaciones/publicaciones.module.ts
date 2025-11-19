@@ -14,5 +14,6 @@ import { SupabaseModule } from 'src/supabase/supabase.module';
   ],
   controllers: [PublicacionesController],
   providers: [PublicacionesService],
+  exports: [PublicacionesService],
 })
 export class PublicacionesModule {}

@@ -8,5 +8,6 @@ import { SupabaseModule } from 'src/supabase/supabase.module';
   imports: [UsuariosModule, SupabaseModule],
   controllers: [AutenticacionController],
   providers: [AutenticacionService],
+  exports: [AutenticacionService],
 })
 export class AutenticacionModule {}
