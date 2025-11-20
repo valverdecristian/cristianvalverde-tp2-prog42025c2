@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  ConflictException,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Usuario, UsuarioDocument } from './entities/usuario.entity';
@@ -12,28 +8,16 @@ import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsuariosService {
-  constructor(
-    @InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>,
-  ) {}
+  constructor(@InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>) {}
 
-  async create(
-    createUsuarioDto: CreateUsuarioDto,
-    esHasheado = false,
-  ): Promise<Usuario> {
-    const usuarioExistente = await this.findByEmailOrUsername(
-      createUsuarioDto.email,
-    );
+  async create(createUsuarioDto: CreateUsuarioDto, esHasheado = false): Promise<Usuario> {
+    const usuarioExistente = await this.findByEmailOrUsername(createUsuarioDto.email);
     if (usuarioExistente) {
       throw new ConflictException('El email o username ya están registrados');
     }
 
-    const usernameExistente = await this.findByUsername(
-      createUsuarioDto.username,
-    );
-    if (
-      usernameExistente &&
-      usernameExistente.email !== createUsuarioDto.email
-    ) {
+    const usernameExistente = await this.findByUsername(createUsuarioDto.username);
+    if (usernameExistente && usernameExistente.email !== createUsuarioDto.email) {
       throw new ConflictException('El username ya está ocupado');
     }
 
@@ -91,10 +75,7 @@ export class UsuariosService {
     }
 
     if (updateUsuarioDto.password) {
-      updateUsuarioDto.password = await bcrypt.hash(
-        updateUsuarioDto.password,
-        10,
-      );
+      updateUsuarioDto.password = await bcrypt.hash(updateUsuarioDto.password, 10);
     }
 
     return await this.usuarioModel
@@ -140,7 +121,7 @@ export class UsuariosService {
 
     const updateData: any = { activo: true };
     if (perfil) {
-      updateData.rol = perfil;
+      updateData.perfil = perfil;
     }
 
     const usuarioActualizado = await this.usuarioModel
@@ -148,7 +129,7 @@ export class UsuariosService {
       .select('-password');
 
     return {
-      message: `Usuario ${usuario.username} ha sido rehabilitado exitosamente como ${perfil || usuario.rol}`,
+      message: `Usuario ${usuario.username} ha sido rehabilitado exitosamente como ${perfil || usuario.perfil}`,
       usuario: usuarioActualizado,
     };
   }
