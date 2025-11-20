@@ -1,4 +1,8 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Usuario, UsuarioDocument } from './entities/usuario.entity';
@@ -8,17 +12,29 @@ import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsuariosService {
-  constructor(@InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>) {}
+  constructor(
+    @InjectModel(Usuario.name) private usuarioModel: Model<UsuarioDocument>,
+  ) {}
 
-  async create(createUsuarioDto: CreateUsuarioDto, esHasheado = false): Promise<Usuario> {
-    const usuarioExistente = await this.findByEmailOrUsername(createUsuarioDto.email);
+  async create(
+    createUsuarioDto: CreateUsuarioDto,
+    esHasheado = false,
+  ): Promise<Usuario> {
+    const usuarioExistente = await this.findByEmailOrUsername(
+      createUsuarioDto.email,
+    );
     if (usuarioExistente) {
       throw new ConflictException('El email o username ya están registrados');
     }
 
-    const usernameExistente = await this.findByUsername(createUsuarioDto.username);
-    if (usernameExistente && usernameExistente.email !== createUsuarioDto.email) {
-        throw new ConflictException('El username ya está ocupado');
+    const usernameExistente = await this.findByUsername(
+      createUsuarioDto.username,
+    );
+    if (
+      usernameExistente &&
+      usernameExistente.email !== createUsuarioDto.email
+    ) {
+      throw new ConflictException('El username ya está ocupado');
     }
 
     let password = createUsuarioDto.password;
@@ -75,13 +91,16 @@ export class UsuariosService {
     }
 
     if (updateUsuarioDto.password) {
-        updateUsuarioDto.password = await bcrypt.hash(updateUsuarioDto.password, 10);
+      updateUsuarioDto.password = await bcrypt.hash(
+        updateUsuarioDto.password,
+        10,
+      );
     }
 
     return await this.usuarioModel
-        .findByIdAndUpdate(id, { $set: updateUsuarioDto }, { new: true })
-        .select('-password')
-        .exec();
+      .findByIdAndUpdate(id, { $set: updateUsuarioDto }, { new: true })
+      .select('-password')
+      .exec();
   }
 
   async remove(id: string) {
@@ -95,13 +114,15 @@ export class UsuariosService {
 
   async baja(id: string) {
     const usuario = await this.usuarioModel.findById(id);
-    if (!usuario) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
-    
-    if (!usuario.activo) throw new ConflictException('El usuario ya está deshabilitado');
+    if (!usuario)
+      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+
+    if (!usuario.activo)
+      throw new ConflictException('El usuario ya está deshabilitado');
 
     const usuarioActualizado = await this.usuarioModel
-        .findByIdAndUpdate(id, { activo: false }, { new: true })
-        .select('-password');
+      .findByIdAndUpdate(id, { activo: false }, { new: true })
+      .select('-password');
 
     return {
       message: `Usuario ${usuario.username} ha sido deshabilitado exitosamente`,
@@ -109,18 +130,25 @@ export class UsuariosService {
     };
   }
 
-  async alta(id: string) {
+  async alta(id: string, perfil?: string) {
     const usuario = await this.usuarioModel.findById(id);
-    if (!usuario) throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
+    if (!usuario)
+      throw new NotFoundException(`Usuario con ID ${id} no encontrado`);
 
-    if (usuario.activo) throw new ConflictException('El usuario ya está habilitado');
+    if (usuario.activo)
+      throw new ConflictException('El usuario ya está habilitado');
+
+    const updateData: any = { activo: true };
+    if (perfil) {
+      updateData.rol = perfil;
+    }
 
     const usuarioActualizado = await this.usuarioModel
-        .findByIdAndUpdate(id, { activo: true }, { new: true })
-        .select('-password');
+      .findByIdAndUpdate(id, updateData, { new: true })
+      .select('-password');
 
     return {
-      message: `Usuario ${usuario.username} ha sido rehabilitado exitosamente`,
+      message: `Usuario ${usuario.username} ha sido rehabilitado exitosamente como ${perfil || usuario.rol}`,
       usuario: usuarioActualizado,
     };
   }

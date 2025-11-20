@@ -56,9 +56,13 @@ export class UsuariosService {
     });
   }
 
-  habilitarUsuario(id: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/${id}/alta`, {}, {
+  habilitarUsuario(id: string, perfil: string): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/${id}/alta`,
+      { perfil },
+      {
         headers: this.getHeaders(),
-    });
+      }
+    );
   }
 }

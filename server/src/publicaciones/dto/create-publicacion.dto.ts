@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreatePublicacionDto {
   @IsString()
@@ -10,5 +10,6 @@ export class CreatePublicacionDto {
   descripcion: string;
 
   @IsString()
+  @IsOptional()
   imagenUrl?: string;
 }

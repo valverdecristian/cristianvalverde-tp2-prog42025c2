@@ -26,7 +26,11 @@ export class DashboardUsuarios implements OnInit {
 
   usuariosInactivos = computed(() => this.usuarios().filter((u) => !u.activo));
 
-  constructor(private usuariosService: UsuariosService, private fb: FormBuilder, private modalService: ModalService) {}
+  constructor(
+    private usuariosService: UsuariosService,
+    private fb: FormBuilder,
+    private modalService: ModalService
+  ) {}
 
   ngOnInit() {
     this.inicializarFormulario();
@@ -188,7 +192,7 @@ export class DashboardUsuarios implements OnInit {
 
     const perfil = perfilElegido ? 'usuario' : 'administrador';
 
-    this.usuariosService.habilitarUsuario(usuario._id).subscribe({
+    this.usuariosService.habilitarUsuario(usuario._id, perfil).subscribe({
       next: () => {
         this.modalService.alerta({
           titulo: 'Usuario rehabilitado',
